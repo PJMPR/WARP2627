@@ -1,6 +1,6 @@
 namespace Wpr.Lab09.RogueScreen;
 
-public sealed class Monster
+public class Monster
 {
     public string Name { get; init; } = string.Empty;
     public char Symbol { get; init; }

@@ -1,6 +1,17 @@
 # Lab 09 — rozwiązanie docelowe
 
-Kompletne rozwiązanie live codingu: rozwiązanie .NET z projektem konsolowym prezentującym statyczny ekran roguelike zbudowany za pomocą `Spectre.Console` i listą przeciwników wczytywaną przez `CsvHelper`.
+Kompletne rozwiązanie live codingu: kreator bohatera RPG zbudowany krok po kroku za pomocą `Spectre.Console`.
+
+Program pokazuje:
+
+- `Ask`, `SelectionPrompt` i `MultiSelectionPrompt`,
+- kolorowy markup i bezpieczne `Markup.Escape`,
+- panel podsumowania bohatera,
+- tabelę statystyk,
+- wykres słupkowy,
+- pasek postępu tworzenia postaci,
+- odczyt przeciwników z pliku CSV przez `CsvHelper`,
+- kolorowe karty przeciwników generowane na podstawie danych zewnętrznych.
 
 ```powershell
 dotnet restore
