@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <meta name="description" content="Laboratorium 09: live coding z NuGet, Spectre.Console i CsvHelper — budowa statycznego ekranu gry roguelike w .NET 10.">
+  <title>09. NuGet i ekran roguelike | Warsztat Programisty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script src="../assets/js/code-copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Warsztat Programisty, strona główna"><span class="wordmark-symbol" aria-hidden="true">W<span>/</span></span><span>WARSZTAT<br>PROGRAMISTY</span></a>
+    <nav class="site-nav" aria-label="Nawigacja główna">
+      <a class="nav-link" href="../index.html">Kurs</a>
+      <a class="nav-link is-current" href="lab-09.html" aria-current="page">Laboratorium 09</a>
+      <a class="nav-external" href="https://www.nuget.org/" target="_blank" rel="noreferrer">NuGet <span aria-hidden="true">↗</span></a>
+    </nav>
+    <span class="header-code">MODUŁ / 09</span>
+  </header>
+
+  <main id="main" class="lab-page">
+    <nav class="breadcrumbs" aria-label="Okruszki nawigacyjne"><a href="../index.html">Kurs</a><span aria-hidden="true">/</span><span aria-current="page">Laboratorium 09</span></nav>
+
+    <section class="lab-hero" aria-labelledby="lab-title">
+      <div>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> LABORATORIUM 09 <span class="eyebrow-divider">/</span> LIVE CODING</p>
+        <h1 id="lab-title">NuGet i ekran<br><span>roguelike</span></h1>
+        <p class="intro-lede">Programujemy razem z prowadzącym. Krok po kroku dodamy do projektu .NET 10 dwie paczki: <code>Spectre.Console</code> zbuduje interfejs terminalowy, a <code>CsvHelper</code> wczyta przeciwników z pliku CSV.</p>
+      </div>
+      <aside class="lab-readout" aria-label="Zakres laboratorium"><span class="data-label">TRYB</span><strong>LIVE CODING</strong><span class="readout-rule" aria-hidden="true"></span><span class="data-label">REZULTAT</span><strong>STATIC UI / CSV</strong></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="mode-title">
+      <div class="block-heading"><span class="block-number">00</span><div><p class="eyebrow">TRYB ZAJĘĆ</p><h2 id="mode-title">Budujemy wspólnie, małymi krokami</h2></div></div>
+      <p>To materiał do pracy równolegle z prowadzącym, a nie zadanie do samodzielnego przeklikania. Prowadzący pokazuje każdą zmianę na projektorze, wyjaśnia jej cel i uruchamia program. Studenci wykonują dokładnie ten sam krok we własnym projekcie.</p>
+      <ol class="instruction-list">
+        <li><strong>Najpierw przewidujemy.</strong> Ustalamy, jaki efekt ma dać polecenie albo fragment kodu.</li>
+        <li><strong>Potem wpisujemy.</strong> Dodajemy tylko jeden mały fragment razem z prowadzącym.</li>
+        <li><strong>Uruchamiamy.</strong> Wykonujemy <code>dotnet run</code> i obserwujemy zmianę na ekranie.</li>
+        <li><strong>Czytamy projekt.</strong> Po instalacji paczki sprawdzamy, co zmieniło się w pliku <code>.csproj</code>.</li>
+        <li><strong>Porównujemy wyniki.</strong> Nie przechodzimy dalej, dopóki bieżący etap nie działa u wszystkich.</li>
+      </ol>
+      <aside class="safety-note"><strong>Nie zaczynaj od rozwiązania docelowego</strong><p>Projekt <code>solution</code> służy wyłącznie do porównania po zakończeniu zajęć lub odzyskania punktu kontrolnego. Kod podczas spotkania powstaje w projekcie <code>start</code>.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="goals-title">
+      <div class="block-heading"><span class="block-number">01</span><div><p class="eyebrow">CELE LABORATORIUM</p><h2 id="goals-title">Po spotkaniu potrafisz</h2></div></div>
+      <ul class="outcome-list">
+        <li>odróżnić framework, bibliotekę, paczkę i menedżer paczek,</li>
+        <li>wyjaśnić rolę NuGeta w projekcie .NET,</li>
+        <li>wyszukać paczkę i ocenić jej podstawowe informacje,</li>
+        <li>dodać, odtworzyć, zaktualizować i usunąć zależność,</li>
+        <li>odczytać element <code>PackageReference</code> w pliku projektu,</li>
+        <li>zbudować interfejs terminalowy za pomocą <code>Spectre.Console</code>,</li>
+        <li>wczytać rekordy CSV do obiektów przy użyciu <code>CsvHelper</code>,</li>
+        <li>połączyć dwie paczki w jednym małym programie.</li>
+      </ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="concepts-title">
+      <div class="block-heading"><span class="block-number">02</span><div><p class="eyebrow">WPROWADZENIE</p><h2 id="concepts-title">Framework, biblioteka, paczka — co jest czym?</h2></div></div>
+      <p>Programy rzadko powstają wyłącznie z kodu napisanego od zera. Korzystamy z gotowych elementów, ale ich nazwy opisują różne rzeczy.</p>
+      <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Pojęcie</th><th>Znaczenie</th><th>Przykład</th></tr></thead><tbody>
+        <tr><td>Framework</td><td>Szkielet i zestaw reguł, w których budujemy aplikację. Często steruje cyklem życia programu i wywołuje nasz kod.</td><td>.NET, ASP.NET Core</td></tr>
+        <tr><td>Biblioteka</td><td>Gotowy kod, który nasz program wywołuje, gdy potrzebuje konkretnej funkcji.</td><td><code>Spectre.Console</code>, <code>CsvHelper</code></td></tr>
+        <tr><td>Paczka</td><td>Jednostka dystrybucji: biblioteka wraz z metadanymi, numerem wersji i informacją o zależnościach.</td><td>plik <code>.nupkg</code></td></tr>
+        <tr><td>Menedżer paczek</td><td>Narzędzie wyszukujące, pobierające i aktualizujące zależności projektu.</td><td>NuGet</td></tr>
+      </tbody></table></div>
+      <aside class="safety-note"><strong>NuGet nie jest frameworkiem</strong><p>NuGet to menedżer paczek i związany z nim ekosystem. Pomaga dostarczyć biblioteki do projektu .NET, ale nie określa architektury ani cyklu życia aplikacji.</p></aside>
+      <figure class="concept-diagram"><figcaption>Od polecenia do kodu dostępnego w projekcie</figcaption><div class="diagram-flow"><span class="diagram-node is-commit">dotnet add package</span><span class="diagram-arrow">→</span><span class="diagram-node is-pr">PackageReference</span><span class="diagram-arrow">→</span><span class="diagram-node is-branch">dotnet restore</span><span class="diagram-arrow">→</span><span class="diagram-node is-result">biblioteka w programie</span></div></figure>
+    </section>
+
+    <section class="section-block" aria-labelledby="nuget-title">
+      <div class="block-heading"><span class="block-number">03</span><div><p class="eyebrow">NUGET / PODSTAWY</p><h2 id="nuget-title">Jak paczka trafia do projektu .NET?</h2></div></div>
+      <p>Publiczny serwis <code>nuget.org</code> przechowuje paczki i ich metadane. Polecenie <code>dotnet add package</code> dodaje zależność do projektu, a <code>dotnet restore</code> pobiera wersję opisaną w pliku <code>.csproj</code> oraz jej zależności przechodnie.</p>
+      <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Polecenie</th><th>Zastosowanie</th></tr></thead><tbody>
+        <tr><td><code>dotnet add package NAZWA</code></td><td>Dodaje paczkę do bieżącego projektu.</td></tr>
+        <tr><td><code>dotnet add package NAZWA --version X.Y.Z</code></td><td>Dodaje konkretną wersję.</td></tr>
+        <tr><td><code>dotnet restore</code></td><td>Odtwarza zależności zapisane w projekcie.</td></tr>
+        <tr><td><code>dotnet list package</code></td><td>Wyświetla bezpośrednie zależności i ich wersje.</td></tr>
+        <tr><td><code>dotnet list package --outdated</code></td><td>Sprawdza dostępność nowszych wersji.</td></tr>
+        <tr><td><code>dotnet remove package NAZWA</code></td><td>Usuwa odwołanie do paczki.</td></tr>
+      </tbody></table></div>
+      <p>W pliku projektu zależność jest deklaracją, nie kopią całej biblioteki:</p>
+      <pre class="code-block"><code>&lt;ItemGroup&gt;
+  &lt;PackageReference Include="Spectre.Console" Version="0.49.1" /&gt;
+&lt;/ItemGroup&gt;</code></pre>
+      <h3>Trzy sposoby dodania paczki</h3>
+      <p>Każda z poniższych metod prowadzi do tej samej zmiany w pliku <code>.csproj</code>. Podczas live codingu korzystaj z metody wskazanej przez prowadzącego, aby cała grupa wykonywała te same kroki. Po instalacji zawsze sprawdź nowy element <code>PackageReference</code>.</p>
+      <div class="role-grid">
+        <article class="role-card is-a"><span class="role-badge">TERMINAL / DOTNET CLI</span><h4>Polecenie ze wskazaniem projektu</h4><ol><li>Otwórz terminal w katalogu rozwiązania.</li><li>Wykonaj <code>dotnet add ŚCIEŻKA_DO_CSPROJ package NAZWA --version WERSJA</code>.</li><li>Sprawdź wynik przez <code>dotnet list ŚCIEŻKA_DO_CSPROJ package</code>.</li><li>Otwórz <code>.csproj</code> i znajdź <code>PackageReference</code>.</li></ol></article>
+        <article class="role-card is-b"><span class="role-badge">VISUAL STUDIO CODE</span><h4>Command Palette i C# Dev Kit</h4><ol><li>Otwórz cały katalog projektu i upewnij się, że rozszerzenie <strong>C# Dev Kit</strong> jest aktywne.</li><li>Naciśnij <code>Ctrl+Shift+P</code>.</li><li>Wybierz <strong>NuGet: Add NuGet Package</strong>.</li><li>Wskaż projekt, wyszukaj nazwę paczki i wybierz wersję.</li><li>Sprawdź zależność w Solution Explorer oraz zmianę w <code>.csproj</code>.</li></ol><a class="small-link" href="https://code.visualstudio.com/docs/csharp/package-management" target="_blank" rel="noreferrer">DOKUMENTACJA NUGET W VS CODE <span>↗</span></a></article>
+        <article class="role-card is-a"><span class="role-badge">JETBRAINS RIDER</span><h4>Okno NuGet</h4><ol><li>Otwórz projekt i wybierz <strong>View → Tool Windows → NuGet</strong> albo naciśnij <code>Alt+Shift+7</code>.</li><li>Przejdź do kategorii <strong>Discover</strong>.</li><li>Wyszukaj paczkę i wybierz ją z listy.</li><li>Wskaż projekt oraz wymaganą wersję, a następnie kliknij instalację.</li><li>Sprawdź kartę Log i zmianę w <code>.csproj</code>.</li></ol><a class="small-link" href="https://www.jetbrains.com/help/rider/Using_NuGet.html" target="_blank" rel="noreferrer">DOKUMENTACJA NUGET W RIDERZE <span>↗</span></a></article>
+      </div>
+      <aside class="safety-note"><strong>IDE nie omija NuGeta</strong><p>Interfejs IDE wykonuje tę samą operację zarządzania zależnością co narzędzia wiersza poleceń. Najważniejszym rezultatem nadal jest deklaracja w <code>.csproj</code> i poprawnie wykonany restore.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="libraries-title">
+      <div class="block-heading"><span class="block-number">04</span><div><p class="eyebrow">BIBLIOTEKI / DOKUMENTACJA</p><h2 id="libraries-title">Poznaj narzędzia, zanim napiszesz kod</h2></div></div>
+      <p>W tym laboratorium nie korzystamy z osobnego frameworka aplikacyjnego. Program działa na platformie .NET, a dwie instalowane paczki dostarczają biblioteki rozwiązujące konkretne problemy. Przed programowaniem zobaczmy, jakie możliwości oferują i czego nie musimy implementować samodzielnie.</p>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">DOC</span><div><p class="eyebrow">SPECTRE.CONSOLE</p><h3>Komponenty interfejsu dla aplikacji konsolowych</h3></div></div>
+        <p><code>Spectre.Console</code> formatuje tekst i udostępnia gotowe komponenty terminalowe: tabele, panele, drzewa, wykresy, paski postępu, pytania i układy. Biblioteka dopasowuje szerokość elementów i generuje odpowiednie wyjście ANSI. W naszym ekranie roguelike wykorzystamy tytuł, kolorowy markup, ramki, siatkę i tabelę.</p>
+        <pre class="code-block"><code>using Spectre.Console;
+
+var panel = new Panel("[green]HP: 18 / 20[/]")
+{
+    Header = new PanelHeader(" BOHATER ")
+};
+
+AnsiConsole.Write(panel);</code></pre>
+        <p>Przejrzyj stronę główną dokumentacji i galerię komponentów. Zwróć uwagę, że ta sama metoda <code>AnsiConsole.Write</code> potrafi wyświetlać różne obiekty reprezentujące elementy interfejsu.</p>
+        <p><a class="small-link" href="https://spectreconsole.net/" target="_blank" rel="noreferrer">OFICJALNA DOKUMENTACJA SPECTRE.CONSOLE <span>↗</span></a></p>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">DOC</span><div><p class="eyebrow">CSVHELPER</p><h3>Odczyt i zapis danych CSV</h3></div></div>
+        <p><code>CsvHelper</code> zamienia rekordy pliku CSV na obiekty C# i potrafi wykonać operację odwrotną. Obsługuje nagłówki, konwersję typów, różne kultury oraz bardziej złożone mapowanie kolumn. Dzięki temu nie dzielimy każdego wiersza ręcznie przez <code>Split(',')</code>, co byłoby zawodne dla wartości zawierających przecinki lub cudzysłowy.</p>
+        <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Element</th><th>Znaczenie w naszym przykładzie</th></tr></thead><tbody>
+          <tr><td>CSV</td><td>Tekstowy format tabelaryczny. Pierwszy wiersz zawiera nagłówki, a następne wiersze — rekordy przeciwników.</td></tr>
+          <tr><td><code>StreamReader</code></td><td>Otwiera plik jako strumień tekstu. Zwalniamy go automatycznie za pomocą <code>using</code>.</td></tr>
+          <tr><td><code>CsvReader</code></td><td>Czyta strukturę CSV, rozpoznaje pola i konwertuje tekst na typy C#.</td></tr>
+          <tr><td><code>CultureInfo.InvariantCulture</code></td><td>Zapewnia przewidywalną interpretację liczb i separatorów niezależnie od ustawień systemu.</td></tr>
+          <tr><td><code>GetRecords&lt;Monster&gt;()</code></td><td>Mapuje kolumny na właściwości klasy o tych samych nazwach.</td></tr>
+          <tr><td><code>ToList()</code></td><td>Wykonuje odczyt od razu, zanim zamknięte zostaną strumienie utworzone przez <code>using</code>.</td></tr>
+        </tbody></table></div>
+        <p>Plik używany podczas laboratorium ma cztery kolumny. Każdy wiersz opisuje jeden obiekt domenowy:</p>
+        <pre class="code-block"><code>Name,Symbol,Health,Threat
+Goblin,g,8,niski
+Szkielet,s,12,średni
+Troll,T,24,wysoki</code></pre>
+        <figure class="concept-diagram"><figcaption>Droga danych z pliku do interfejsu</figcaption><div class="diagram-flow"><span class="diagram-node is-commit">monsters.csv</span><span class="diagram-arrow">→</span><span class="diagram-node is-pr">CsvReader</span><span class="diagram-arrow">→</span><span class="diagram-node is-branch">List&lt;Monster&gt;</span><span class="diagram-arrow">→</span><span class="diagram-node is-result">tabela Spectre.Console</span></div></figure>
+        <pre class="code-block"><code>using var reader = new StreamReader("monsters.csv");
+using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+
+List&lt;Monster&gt; monsters = csv.GetRecords&lt;Monster&gt;().ToList();</code></pre>
+        <p>W laboratorium używamy przypiętej wersji 33.0.1, aby kod wszystkich studentów był identyczny. Aktualna dokumentacja może opisywać nowszą wersję API, dlatego numer wersji paczki jest istotną częścią przykładu.</p>
+        <p><a class="small-link" href="https://joshclose.github.io/CsvHelper/getting-started/" target="_blank" rel="noreferrer">OFICJALNA DOKUMENTACJA CSVHELPER <span>↗</span></a></p>
+      </article>
+      <aside class="safety-note"><strong>Pytania przed kodowaniem</strong><p>Która biblioteka odpowiada za wygląd ekranu? Która zamienia tekstowe wiersze na obiekty? Co musielibyśmy napisać samodzielnie bez każdej z nich?</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="start-title">
+      <div class="block-heading"><span class="block-number">05</span><div><p class="eyebrow">PUNKT STARTOWY</p><h2 id="start-title">Uruchom czysty projekt</h2></div></div>
+      <p>Na początku zajęć prowadzący udostępni link do zadania w GitHub Classroom. Zaakceptuj assignment, utwórz własne repozytorium i sklonuj je na komputer. Otwórz katalog rozwiązania i wykonuj kolejne kroki razem z prowadzącym.</p>
+      <aside class="safety-note"><strong>Link otrzymasz podczas zajęć</strong><p>Nie twórz projektu ręcznie i nie korzystaj z gotowego rozwiązania. Każdy student pracuje we własnym repozytorium wygenerowanym przez GitHub Classroom, a kod powstaje wspólnie podczas live codingu.</p></aside>
+      <h3>Struktura rozwiązania</h3>
+      <pre class="code-block"><code>repozytorium/
+├── Wpr.Lab09.RogueScreen.slnx
+└── src/
+    └── Wpr.Lab09.RogueScreen/
+        ├── Wpr.Lab09.RogueScreen.csproj
+        ├── Program.cs
+        └── Data/
+            └── monsters.csv</code></pre>
+      <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Element</th><th>Konwencja</th><th>Zastosowanie</th></tr></thead><tbody>
+        <tr><td><code>Wpr.Lab09.RogueScreen.slnx</code></td><td>PascalCase, segmenty oddzielone kropką</td><td>Rozwiązanie grupujące projekty laboratorium.</td></tr>
+        <tr><td><code>Wpr.Lab09.RogueScreen.csproj</code></td><td>Ta sama baza nazwy co główna przestrzeń nazw</td><td>Projekt aplikacji konsolowej.</td></tr>
+        <tr><td><code>Wpr.Lab09.RogueScreen</code></td><td>Kurs + laboratorium + przeznaczenie</td><td>Główna przestrzeń nazw; bez spacji, łączników i polskich znaków.</td></tr>
+        <tr><td><code>src/</code></td><td>Małe litery</td><td>Katalog na kod projektów rozwiązania.</td></tr>
+      </tbody></table></div>
+      <aside class="safety-note"><strong>Solution i project to nie to samo</strong><p>Rozwiązanie <code>.slnx</code> jest kontenerem na jeden lub wiele projektów. Projekt <code>.csproj</code> określa sposób budowania konkretnej aplikacji, jej framework docelowy oraz zależności NuGet.</p></aside>
+      <pre class="code-block"><code>cd "ścieżka/do/repozytorium"
+dotnet --version
+dotnet build "Wpr.Lab09.RogueScreen.slnx"
+dotnet run --project "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj"</code></pre>
+      <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>SDK ma wersję 10.x.</li><li>Projekt kompiluje się bez ostrzeżeń i błędów.</li><li>Terminal wyświetla komunikat „Projekt startowy działa”.</li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="spectre-title">
+      <div class="block-heading"><span class="block-number">06</span><div><p class="eyebrow">PACZKA 1 / SPECTRE.CONSOLE</p><h2 id="spectre-title">Zbuduj interfejs terminalowy</h2></div></div>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">01</span><div><p class="eyebrow">INSTALACJA</p><h3>Dodaj pierwszą paczkę</h3></div></div>
+        <p>Przed instalacją otwórz plik <code>Wpr.Lab09.RogueScreen.csproj</code>. Dodaj paczkę metodą wskazaną przez prowadzącego: w terminalu, przez Command Palette w VS Code albo przez okno NuGet w Riderze. W interfejsie IDE wybierz wersję <code>0.49.1</code>. Następnie porównaj plik projektu.</p>
+        <pre class="code-block"><code>dotnet add "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj" package Spectre.Console --version 0.49.1
+dotnet list "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj" package</code></pre>
+        <p>Znajdź nowy element <code>PackageReference</code>. Zwróć uwagę, że nie dopisywaliśmy go ręcznie — zrobiło to narzędzie .NET.</p>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">02</span><div><p class="eyebrow">MARKUP</p><h3>Wyświetl tytuł i kolorowy tekst</h3></div></div>
+        <p>Zastąp zawartość <code>Program.cs</code> i uruchom program. Omówimy dyrektywę <code>using</code>, metodę biblioteki i znaczniki formatowania.</p>
+        <pre class="code-block"><code>using Spectre.Console;
+
+AnsiConsole.Write(
+    new FigletText("ROGUE SCREEN")
+        .Color(Color.Cyan1));
+
+AnsiConsole.MarkupLine("[grey]Statyczny ekran gry roguelike[/]");</code></pre>
+        <pre class="code-block"><code>dotnet run --project "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj"</code></pre>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">03</span><div><p class="eyebrow">PANEL</p><h3>Narysuj mapę podziemi</h3></div></div>
+        <p>Pod istniejącym kodem utwórz panel. Kolory są częścią składni markup biblioteki, a nie składnią języka C#.</p>
+        <pre class="code-block"><code>var map = new Panel(new Markup(
+    "[grey]########################[/]\n" +
+    "[grey]#......[/][red]g[/][grey]...............#[/]\n" +
+    "[grey]#.............[/][yellow]s[/][grey]........#[/]\n" +
+    "[grey]#....[/][cyan]@[/][grey].................#[/]\n" +
+    "[grey]#......................#[/]\n" +
+    "[grey]########################[/]"))
+{
+    Header = new PanelHeader(" [bold cyan]PODZIEMIA / POZIOM 01[/] "),
+    Border = BoxBorder.Double,
+    Expand = true
+};
+
+AnsiConsole.Write(map);</code></pre>
+        <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>Mapa ma podwójną ramkę i nagłówek.</li><li>Bohater <code>@</code> i przeciwnicy mają różne kolory.</li><li>Zmiana <code>BoxBorder.Double</code> na <code>Rounded</code> od razu zmienia wygląd.</li></ul>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">04</span><div><p class="eyebrow">KOMPOZYCJA</p><h3>Dodaj panel bohatera</h3></div></div>
+        <p>Utwórz drugi panel przed wywołaniem <code>AnsiConsole.Write</code>, a następnie umieść oba elementy w siatce.</p>
+        <pre class="code-block"><code>var hero = new Panel(
+    "[bold cyan]ARIA[/]\n" +
+    "HP  [green]18 / 20[/]\n" +
+    "ATK [yellow]6[/]\n" +
+    "Pancerz [blue]3[/]")
+{
+    Header = new PanelHeader(" [bold]BOHATER[/] "),
+    Border = BoxBorder.Rounded
+};
+
+var layout = new Grid()
+    .AddColumn(new GridColumn().NoWrap())
+    .AddColumn()
+    .AddRow(map, hero);
+
+AnsiConsole.Write(layout);</code></pre>
+        <aside class="safety-note"><strong>Usuń poprzednie AnsiConsole.Write(map)</strong><p>Mapa ma zostać wyświetlona przez siatkę. Pozostawienie wcześniejszego wywołania narysuje ją dwa razy.</p></aside>
+      </article>
+    </section>
+
+    <section class="section-block" aria-labelledby="csv-title">
+      <div class="block-heading"><span class="block-number">07</span><div><p class="eyebrow">PACZKA 2 / CSVHELPER</p><h2 id="csv-title">Wczytaj przeciwników z pliku</h2></div></div>
+      <p>Zanim zmienimy kod, otwórz plik <code>Data/monsters.csv</code>. Policz rekordy, porównaj nagłówki z planowaną klasą <code>Monster</code> i wskaż, które wartości powinny zostać przekonwertowane na <code>char</code> oraz <code>int</code>. Plik zawiera 20 przeciwników, więc wynik odczytu łatwo zweryfikujemy bez ręcznego analizowania parsera.</p>
+      <aside class="safety-note"><strong>Najpierw model danych, potem biblioteka</strong><p><code>CsvHelper</code> nie zgaduje znaczenia danych biznesowych. To my projektujemy klasę <code>Monster</code>, dobieramy typy właściwości i ustalamy relację między nagłówkiem CSV a modelem C#.</p></aside>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">05</span><div><p class="eyebrow">INSTALACJA</p><h3>Dodaj drugą zależność</h3></div></div>
+        <p>Powtórz poznaną procedurę dla <code>CsvHelper</code>. Jeśli korzystasz z interfejsu IDE, wyszukaj paczkę, wskaż projekt <code>Wpr.Lab09.RogueScreen</code> i wybierz wersję <code>33.0.1</code>. Terminalowym odpowiednikiem jest:</p>
+        <pre class="code-block"><code>dotnet add "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj" package CsvHelper --version 33.0.1
+dotnet list "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj" package</code></pre>
+        <p>Sprawdź, czy plik <code>.csproj</code> zawiera teraz dwa elementy <code>PackageReference</code>. Uruchom <code>dotnet restore "Wpr.Lab09.RogueScreen.slnx"</code> i przeczytaj komunikat — przy niezmienionych zależnościach restore może nie mieć nic do pobrania.</p>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">06</span><div><p class="eyebrow">MODEL DANYCH</p><h3>Utwórz klasę Monster</h3></div></div>
+        <p>Dodaj obok <code>Program.cs</code> nowy plik <code>Monster.cs</code>. Nazwy właściwości odpowiadają nagłówkom w przygotowanym pliku <code>Data/monsters.csv</code>.</p>
+        <pre class="code-block"><code>namespace Wpr.Lab09.RogueScreen;
+
+public sealed class Monster
+{
+    public string Name { get; init; } = string.Empty;
+    public char Symbol { get; init; }
+    public int Health { get; init; }
+    public string Threat { get; init; } = string.Empty;
+}</code></pre>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">07</span><div><p class="eyebrow">ODCZYT CSV</p><h3>Zamień wiersze na obiekty</h3></div></div>
+        <p>Na górze <code>Program.cs</code> dodaj przestrzenie nazw, a na dole funkcję odczytującą plik. <code>AppContext.BaseDirectory</code> wskazuje katalog uruchomionej aplikacji, do którego projekt kopiuje CSV.</p>
+        <pre class="code-block"><code>using System.Globalization;
+using CsvHelper;
+using Spectre.Console;
+using Wpr.Lab09.RogueScreen;</code></pre>
+        <pre class="code-block"><code>static List&lt;Monster&gt; LoadMonsters()
+{
+    var path = Path.Combine(
+        AppContext.BaseDirectory,
+        "Data",
+        "monsters.csv");
+
+    using var reader = new StreamReader(path);
+    using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+
+    return csv.GetRecords&lt;Monster&gt;().ToList();
+}</code></pre>
+        <p>Na początku programu, pod dyrektywami <code>using</code>, wywołaj funkcję:</p>
+        <pre class="code-block"><code>var monsters = LoadMonsters();</code></pre>
+      </article>
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">08</span><div><p class="eyebrow">TABELA</p><h3>Pokaż rekordy w interfejsie</h3></div></div>
+        <p>Po utworzeniu panelu bohatera zbuduj tabelę i dodaj wiersz dla każdego obiektu. <code>Markup.Escape</code> zabezpiecza dane pochodzące spoza kodu przed interpretacją jako znaczniki Spectre.Console.</p>
+        <pre class="code-block"><code>var monsterTable = new Table()
+    .Border(TableBorder.Simple)
+    .AddColumn("[bold]Znak[/]")
+    .AddColumn("[bold]Przeciwnik[/]")
+    .AddColumn("[bold]HP[/]")
+    .AddColumn("[bold]Zagrożenie[/]");
+
+foreach (var monster in monsters)
+{
+    monsterTable.AddRow(
+        Markup.Escape(monster.Symbol.ToString()),
+        Markup.Escape(monster.Name),
+        monster.Health.ToString(CultureInfo.InvariantCulture),
+        Markup.Escape(monster.Threat));
+}</code></pre>
+        <p>Zastąp dotychczasową prawą kolumnę układu elementem <code>Rows</code>:</p>
+        <pre class="code-block"><code>var side = new Rows(hero, monsterTable);
+
+var layout = new Grid()
+    .AddColumn(new GridColumn().NoWrap())
+    .AddColumn()
+    .AddRow(map, side);</code></pre>
+      </article>
+    </section>
+
+    <section class="section-block" aria-labelledby="finish-title">
+      <div class="block-heading"><span class="block-number">08</span><div><p class="eyebrow">OSTATNIA ITERACJA</p><h2 id="finish-title">Dodaj dziennik i sprawdź rezultat</h2></div></div>
+      <p>Przed końcowym <code>AnsiConsole.Write(layout)</code> utwórz panel dziennika, a potem wyświetl oba elementy.</p>
+      <pre class="code-block"><code>var log = new Panel(
+    "[grey]12:01[/] Wchodzisz do podziemi.\n" +
+    "[grey]12:02[/] Słyszysz kroki za ścianą.\n" +
+    "[grey]12:03[/] [yellow]Goblin zauważa bohatera.[/]")
+{
+    Header = new PanelHeader(" [bold]DZIENNIK[/] "),
+    Border = BoxBorder.Rounded
+};
+
+AnsiConsole.Write(layout);
+AnsiConsole.Write(log);</code></pre>
+      <pre class="code-block"><code>dotnet run --project "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj"</code></pre>
+      <ul class="checklist">
+        <li><span class="check-box" aria-hidden="true"></span><span>Projekt zawiera dwie jawne zależności NuGet.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Ekran pokazuje tytuł, mapę, bohatera i dziennik.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Tabela zawiera 20 rekordów z pliku CSV.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Zmiana danych w CSV jest widoczna po ponownym uruchomieniu.</span></li>
+      </ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="package-work-title">
+      <div class="block-heading"><span class="block-number">09</span><div><p class="eyebrow">NUGET / KONTROLA</p><h2 id="package-work-title">Przećwicz cykl życia zależności</h2></div></div>
+      <p>Na koniec wykonujemy wspólnie krótką demonstrację. Po każdym poleceniu obserwujemy <code>.csproj</code> i wynik kompilacji.</p>
+      <pre class="code-block"><code>$PROJECT = "src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj"
+
+dotnet list $PROJECT package
+dotnet list $PROJECT package --outdated
+dotnet remove $PROJECT package CsvHelper
+dotnet build "Wpr.Lab09.RogueScreen.slnx"
+dotnet add $PROJECT package CsvHelper --version 33.0.1
+dotnet restore "Wpr.Lab09.RogueScreen.slnx"
+dotnet build "Wpr.Lab09.RogueScreen.slnx"</code></pre>
+      <aside class="safety-note"><strong>Kontrolowany błąd jest częścią demonstracji</strong><p>Po usunięciu <code>CsvHelper</code> kompilacja powinna się nie udać, ponieważ kod nadal używa tej biblioteki. Komunikat kompilatora pokazuje praktyczną różnicę między kodem programu a dostarczającą typy zależnością.</p></aside>
+    </section>
+
+    <section class="section-block troubleshooting" aria-labelledby="problems-title">
+      <div class="block-heading"><span class="block-number">10</span><div><p class="eyebrow">DIAGNOSTYKA</p><h2 id="problems-title">Najczęstsze problemy</h2></div></div>
+      <details><summary>Polecenie dotnet add package nie znajduje projektu</summary><p>Sprawdź, czy terminal znajduje się w katalogu rozwiązania i czy istnieje ścieżka <code>src/Wpr.Lab09.RogueScreen/Wpr.Lab09.RogueScreen.csproj</code>. Polecenia z tutoriala wskazują projekt jawnie, ponieważ plik <code>.csproj</code> znajduje się w podkatalogu <code>src</code>.</p></details>
+      <details><summary>Typ AnsiConsole albo Panel nie istnieje</summary><p>Sprawdź obecność <code>using Spectre.Console;</code>, wpis <code>PackageReference</code> oraz wynik <code>dotnet restore</code>.</p></details>
+      <details><summary>Program nie znajduje Data/monsters.csv</summary><p>Sprawdź wpis <code>CopyToOutputDirectory</code> w <code>.csproj</code>. Plik powinien znaleźć się w katalogu wynikowym obok aplikacji, w podkatalogu <code>Data</code>.</p></details>
+      <details><summary>CsvHelper zgłasza błąd nagłówka</summary><p>Nazwy kolumn <code>Name,Symbol,Health,Threat</code> muszą odpowiadać właściwościom klasy <code>Monster</code>. Nie dodawaj spacji w nagłówku.</p></details>
+      <details><summary>Znaki ramki albo kolory wyglądają niepoprawnie</summary><p>Uruchom program w nowoczesnym terminalu obsługującym Unicode i kolory ANSI, np. Windows Terminal. Poszerz okno, jeżeli układ zawija się do kolejnych wierszy.</p></details>
+      <details><summary>Markup Spectre.Console zgłasza błąd dla danych</summary><p>Tekst z pliku lub od użytkownika przekazuj przez <code>Markup.Escape</code>. Nawiasy kwadratowe mają specjalne znaczenie w składni markup.</p></details>
+    </section>
+
+    <section class="section-block" aria-labelledby="summary-title">
+      <div class="block-heading"><span class="block-number">11</span><div><p class="eyebrow">PODSUMOWANIE</p><h2 id="summary-title">Dwie paczki, dwa różne zadania</h2></div></div>
+      <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Paczka</th><th>Odpowiedzialność w programie</th><th>Co zastępuje?</th></tr></thead><tbody>
+        <tr><td><code>Spectre.Console</code></td><td>Komponenty interfejsu terminalowego, kolory, ramki, tabela i układ.</td><td>Ręczne sterowanie kodami ANSI i rysowanie wszystkich elementów znak po znaku.</td></tr>
+        <tr><td><code>CsvHelper</code></td><td>Mapowanie wierszy CSV na obiekty <code>Monster</code>.</td><td>Ręczne dzielenie tekstu, konwersję typów i obsługę formatu CSV.</td></tr>
+      </tbody></table></div>
+      <p>Biblioteka skraca pracę, ale wprowadza zależność. Programista powinien rozumieć jej przeznaczenie, wersję, sposób konfiguracji oraz konsekwencje aktualizacji lub usunięcia.</p>
+    </section>
+
+    <div class="next-step"><span class="note-index">KONIEC / LAB 09</span><p>Wspólnie zbudowaliśmy statyczny ekran roguelike i prześledziliśmy pełną drogę paczki: od instalacji, przez zapis w projekcie i restore, po użycie biblioteki w kodzie.</p><a href="../index.html">WRÓĆ DO KURSU →</a></div>
+  </main>
+
+  <footer class="site-footer"><span>WARSZTAT PROGRAMISTY <span class="footer-slash">/</span> PJATK GDAŃSK</span><span>PRG-WPR <span class="footer-slash">·</span> 2026–27</span></footer>
+</body>
+</html>

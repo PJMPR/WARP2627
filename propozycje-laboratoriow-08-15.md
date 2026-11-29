@@ -13,8 +13,8 @@
 | Laboratorium | Forma | Temat |
 |---|---|---|
 | 08 | Praca samodzielna | Rozbudowa workflow GitHub Actions |
-| 09 | Live coding | JavaScript, DOM i debugowanie |
-| 10 | Praca samodzielna | Interaktywna aplikacja WWW |
+| 09 | Live coding | NuGet — korzystanie z paczek i tworzenie własnej paczki |
+| 10 | Praca samodzielna | Własna paczka NuGet i aplikacja kliencka |
 | 11 | Live coding | API, JSON i `localStorage` |
 | 12 | Praca samodzielna | Aplikacja korzystająca z API |
 | 13 | Live coding | Podstawy Dockera |
@@ -42,35 +42,48 @@ Studenci wykorzystują workflow przygotowany podczas laboratorium 07 i samodziel
 - średni: sprawdzenie struktury projektu lub formatowania,
 - rozszerzony: przygotowanie artefaktu albo automatyczna publikacja strony.
 
-## 09. JavaScript, DOM i debugowanie — live coding
+## 09. NuGet — korzystanie z paczek i tworzenie własnej paczki — live coding
 
-Prowadzący wspólnie ze studentami buduje prostą aplikację interaktywną.
+Prowadzący wspólnie ze studentami pokazuje pełny cykl pracy z paczkami NuGet: od dodania gotowej zależności do projektu, przez analizę konfiguracji i wersji, aż po zbudowanie własnej paczki i użycie jej w osobnej aplikacji.
 
 ### Zakres
 
-- wybieranie elementów DOM,
-- obsługa zdarzeń,
-- formularze i walidacja,
-- dynamiczne tworzenie i usuwanie elementów,
-- korzystanie z Console i DevTools,
-- breakpointy i podgląd wartości zmiennych,
-- analizowanie komunikatów błędów,
-- dzielenie większego problemu na mniejsze funkcje.
+- rola NuGeta i repozytorium `nuget.org`,
+- wyszukiwanie i ocena paczek,
+- dodawanie, aktualizowanie i usuwanie zależności poleceniami `dotnet add package` i `dotnet remove package`,
+- analiza wpisów `PackageReference` w pliku projektu,
+- odtwarzanie zależności za pomocą `dotnet restore`,
+- wersjonowanie paczek i zależności przechodnie,
+- utworzenie biblioteki klas przeznaczonej do dystrybucji,
+- uzupełnienie metadanych paczki w pliku projektu,
+- zbudowanie paczki poleceniem `dotnet pack`,
+- utworzenie lokalnego źródła NuGet i instalacja własnej paczki w osobnej aplikacji,
+- diagnozowanie typowych problemów z wersją, źródłem lub odtwarzaniem paczki.
 
-## 10. Interaktywna aplikacja WWW — praca samodzielna
+### Rezultat
 
-Studenci wykorzystują materiał z laboratorium 09, tworząc niewielką aplikację, np. listę zadań, tracker nawyków, listę wydatków, katalog książek albo formularz zapisów.
+Powstaje prosta biblioteka spakowana do pliku `.nupkg` oraz aplikacja kliencka, która korzysta z niej przez lokalne źródło NuGet.
+
+## 10. Własna paczka NuGet i aplikacja kliencka — praca samodzielna
+
+Studenci wykorzystują materiał z laboratorium 09, samodzielnie przygotowując niewielką bibliotekę, publikując ją w lokalnym źródle NuGet i wykorzystując w oddzielnej aplikacji klienckiej. Biblioteka może dotyczyć np. walidacji danych, formatowania tekstu, prostych obliczeń, konwersji jednostek albo generowania identyfikatorów.
 
 ### Minimalne wymagania
 
-- formularz wejściowy,
-- walidacja danych,
-- dodawanie i usuwanie elementów,
-- filtrowanie albo wyszukiwanie,
-- komunikaty dla użytkownika,
-- obsługa przypadków brzegowych,
-- praca na osobnym branchu,
-- przygotowanie Pull Requesta.
+1. Utworzenie biblioteki klas z publicznym API i co najmniej kilkoma sensownymi metodami.
+2. Dodanie do biblioteki co najmniej jednej zewnętrznej paczki NuGet i uzasadnienie jej wyboru.
+3. Uzupełnienie metadanych własnej paczki, w tym nazwy, wersji, autora i opisu.
+4. Zbudowanie biblioteki poleceniem `dotnet pack`.
+5. Przygotowanie lokalnego źródła NuGet i dodanie do niego pliku `.nupkg`.
+6. Utworzenie osobnej aplikacji klienckiej i zainstalowanie w niej własnej paczki.
+7. Zaprezentowanie działania biblioteki oraz obsłużenie niepoprawnych danych wejściowych.
+8. Zwiększenie numeru wersji, ponowne zbudowanie paczki i zaktualizowanie jej w aplikacji klienckiej.
+9. Opisanie budowania, instalowania i używania paczki w README.
+10. Wykonanie pracy na osobnym branchu i przygotowanie Pull Requesta.
+
+### Zadanie dodatkowe
+
+Dodanie testów jednostkowych biblioteki albo skonfigurowanie GitHub Actions tak, aby automatycznie budował paczkę jako artefakt workflow. Publikowanie paczki w publicznym repozytorium nie jest wymagane.
 
 ## 11. API, JSON i `localStorage` — live coding
 
@@ -169,9 +182,9 @@ Studenci realizują projekt zespołowy wykorzystujący umiejętności zdobyte po
         ↓
 08 GitHub Actions — praktyka samodzielna
 
-09 JavaScript i debugowanie — live coding
+09 Paczki NuGet — live coding
         ↓
-10 Interaktywna aplikacja — praktyka samodzielna
+10 Własna paczka NuGet i aplikacja kliencka — praktyka samodzielna
 
 11 API i dane — live coding
         ↓
