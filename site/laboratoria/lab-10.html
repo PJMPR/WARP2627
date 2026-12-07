@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <meta name="description" content="Laboratorium 10: refaktoryzacja planszy roguelike z Console na Spectre.Console Canvas.">
+  <title>10. Plansza roguelike i Canvas | Warsztat Programisty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script src="../assets/js/code-copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Warsztat Programisty, strona główna"><span class="wordmark-symbol" aria-hidden="true">W<span>/</span></span><span>WARSZTAT<br>PROGRAMISTY</span></a>
+    <nav class="site-nav" aria-label="Nawigacja główna">
+      <a class="nav-link" href="../index.html">Kurs</a>
+      <a class="nav-link is-current" href="lab-10.html" aria-current="page">Laboratorium 10</a>
+      <a class="nav-external" href="https://spectreconsole.net/console/widgets/canvas/" target="_blank" rel="noreferrer">Dokumentacja Canvas <span aria-hidden="true">↗</span></a>
+    </nav>
+    <span class="header-code">MODUŁ / 10</span>
+  </header>
+
+  <main id="main" class="lab-page">
+    <nav class="breadcrumbs" aria-label="Okruszki nawigacyjne"><a href="../index.html">Kurs</a><span aria-hidden="true">/</span><span aria-current="page">Laboratorium 10</span></nav>
+
+    <section class="lab-hero" aria-labelledby="lab-title">
+      <div>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> LABORATORIUM 10 <span class="eyebrow-divider">/</span> PRACA SAMODZIELNA</p>
+        <h1 id="lab-title">Od znaków<br><span>do planszy Canvas</span></h1>
+        <p class="intro-lede">Poznasz kod startowy roguelike’a, a następnie wymienisz tylko warstwę wyświetlania. Dane potworów nadal będą pochodziły z gotowego CSV przez <code>CsvHelper</code>. Planszę narysujesz przez <code>Spectre.Console.Canvas</code>, a obrazek napotkanego potwora pokażesz przez <code>CanvasImage</code>.</p>
+      </div>
+      <aside class="lab-readout" aria-label="Zakres laboratorium"><span class="data-label">TRYB</span><strong>PRACA SAMODZIELNA</strong><span class="readout-rule" aria-hidden="true"></span><span class="data-label">REZULTAT</span><strong>CANVAS ROGUELIKE</strong></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="rules-title">
+      <div class="block-heading"><span class="block-number">00</span><div><p class="eyebrow">JAK PRACOWAĆ</p><h2 id="rules-title">Nie zmieniaj danych — zmień widok</h2></div></div>
+      <p>Otwórz projekt udostępniony przez prowadzącego w Classroom.</p>
+      <ol class="instruction-list">
+        <li><strong>Znajdź wskazany plik.</strong> Nie edytuj plików, których krok nie wymienia.</li>
+        <li><strong>Przeczytaj stary kod.</strong> Zwróć uwagę, jakie dane wykorzystuje.</li>
+        <li><strong>Usuń tylko wskazany fragment.</strong> Pozostała logika ma dalej działać.</li>
+        <li><strong>Wklej nowy fragment.</strong> Dopasuj go do klasy i metody z projektu.</li>
+        <li><strong>Uruchom i sprawdź.</strong> Błąd kompilacji napraw przed następnym krokiem.</li>
+      </ol>
+      <aside class="safety-note"><strong>Zakres zmian</strong><p>Nie zmieniamy <code>Data/monsters.csv</code> ani klasy <code>MonsterLoader</code>. CSV, pozycje, HP i zagrożenie są gotowymi danymi wejściowymi dla nowego widoku.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="tour-title">
+      <div class="block-heading"><span class="block-number">01</span><div><p class="eyebrow">CZĘŚĆ I / OPROWADZENIE</p><h2 id="tour-title">Poznaj projekt startowy</h2></div></div>
+      <p>Uruchom program:</p>
+      <pre class="code-block"><code>dotnet run</code></pre>
+      <p>Przejdź po planszy klawiszami strzałek albo <code>WASD</code>. Zobacz, że gra już działa. W tej części niczego nie refaktoryzujesz.</p>
+      <pre class="code-block"><code>Program.cs
+Game.cs
+Player.cs
+Monster.cs
+MonsterLoader.cs
+MapRenderer.cs
+Data/monsters.csv
+Assets/Monsters/*.png</code></pre>
+      <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Klasa/plik</th><th>Odpowiedzialność</th><th>Czego nie zmieniamy</th></tr></thead><tbody>
+        <tr><td><code>Program</code></td><td>Tworzy <code>Game</code> i wywołuje <code>Run()</code>.</td><td>Punkt wejścia programu.</td></tr>
+        <tr><td><code>Game</code></td><td>Przechowuje stan, reaguje na klawisze i sprawdza spotkanie.</td><td>Reguł ruchu i danych potworów.</td></tr>
+        <tr><td><code>Player</code></td><td>Przechowuje <code>X</code>, <code>Y</code> i wykonuje <code>Move()</code>.</td><td>Model gracza.</td></tr>
+        <tr><td><code>Monster</code></td><td>Opisuje nazwę, symbol, HP, zagrożenie, pozycję i plik PNG.</td><td>Model danych.</td></tr>
+        <tr><td><code>MonsterLoader</code></td><td>Wczytuje CSV przez <code>CsvHelper</code>.</td><td>Nie modyfikujemy.</td></tr>
+        <tr><td><code>MapRenderer</code></td><td>Rysuje mapę. To jest główny cel refaktoryzacji.</td><td>Zmieni się implementacja <code>Draw</code>.</td></tr>
+      </tbody></table></div>
+      <p>W <code>Game</code> znajdź wywołanie renderera:</p>
+      <pre class="code-block"><code>Console.Clear();
+renderer.Draw(player, monsters);</code></pre>
+      <p>W <code>MapRenderer</code> zobacz starą implementację:</p>
+      <pre class="code-block is-legacy"><code>Console.Write('#');
+Console.Write('@');
+Console.Write(monster.Symbol);</code></pre>
+      <p>Ten kod nie jest błędny — jest po prostu odpowiedzialny za stary wygląd. W drugiej części zastąpisz go obiektem Canvas.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="packages-title">
+      <div class="block-heading"><span class="block-number">02</span><div><p class="eyebrow">CZĘŚĆ II / PACZKI NUGET</p><h2 id="packages-title">Dodaj zależności do nowego widoku</h2></div></div>
+      <p>Projekt startowy ma już <code>CsvHelper</code> i <code>Spectre.Console 0.49.1</code>. Pakiet obrazkowy wymaga nowszej wersji Spectre.Console. W terminalu wykonaj oba polecenia:</p>
+      <pre class="code-block"><code>dotnet add package Spectre.Console --version 0.57.2
+dotnet add package Spectre.Console.ImageSharp --version 0.57.2</code></pre>
+      <p>Otwórz plik <code>.csproj</code>. W projekcie musi znaleźć się również kopiowanie plików PNG:</p>
+      <pre class="code-block"><code>&lt;ItemGroup&gt;
+  &lt;PackageReference Include="Spectre.Console" Version="0.57.2" /&gt;
+  &lt;PackageReference Include="Spectre.Console.ImageSharp" Version="0.57.2" /&gt;
+  &lt;Content Include="Assets\Monsters\*.png"
+           CopyToOutputDirectory="PreserveNewest" /&gt;
+&lt;/ItemGroup&gt;</code></pre>
+      <p><code>CsvHelper</code> zostaje bez zmian. Nie dodawaj drugiej wersji tej paczki.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="canvas-title">
+      <div class="block-heading"><span class="block-number">03</span><div><p class="eyebrow">CZĘŚĆ II / KROK 1</p><h2 id="canvas-title">Zamień zapis znaków na Canvas</h2></div></div>
+      <p>Otwórz <code>MapRenderer.cs</code>. Znajdź metodę <code>Draw</code>. Przeanalizuj: przyjmuje ona gotowego <code>Player</code> i listę <code>Monster</code>, więc po zmianie nadal musi przyjmować dokładnie te same argumenty.</p>
+      <pre class="code-block is-legacy"><code>public void Draw(Player player, List&lt;Monster&gt; monsters)
+{
+    Console.WriteLine("=== RUINY / MAPA ZNAKOWA ===");
+    // pętle Console.Write(...)
+}</code></pre>
+      <p>Usuń całą zawartość metody <code>Draw</code>, ale pozostaw jej nagłówek. Na górze pliku dodaj:</p>
+      <pre class="code-block"><code>using Spectre.Console;</code></pre>
+      <p>Wklej do metody nowy początek. Tworzymy płótno o szerokości 24 i wysokości 12, a potem wypełniamy je kolorem podłogi:</p>
+      <pre class="code-block"><code>Canvas canvas = new Canvas(24, 12);
+
+for (int y = 0; y &lt; 12; y++)
+{
+    for (int x = 0; x &lt; 24; x++)
+    {
+        canvas.SetPixel(x, y, Color.Black);
+    }
+}</code></pre>
+      <p>Na końcu metody dodaj renderowanie:</p>
+      <pre class="code-block"><code>AnsiConsole.Write(canvas);</code></pre>
+      <p>Uruchom program. Powinna pojawić się jednolita plansza zamiast znaków.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="border-title">
+      <div class="block-heading"><span class="block-number">04</span><div><p class="eyebrow">CZĘŚĆ II / KROK 2</p><h2 id="border-title">Narysuj granice planszy</h2></div></div>
+      <p>W starej wersji granicę tworzył warunek <code>x == 0 || x == 11 || y == 0 || y == 9</code>. Usuń ten fragment z pętli znakowej — nie będzie już potrzebny.</p>
+      <pre class="code-block is-legacy"><code>if (x == 0 || x == 11 || y == 0 || y == 9)
+{
+    Console.Write('#');
+}</code></pre>
+      <p>Po pętli tła wklej dwie pętle Canvas:</p>
+      <pre class="code-block"><code>for (int x = 0; x &lt; 24; x++)
+{
+    canvas.SetPixel(x, 0, Color.Blue);
+    canvas.SetPixel(x, 11, Color.Blue);
+}
+
+for (int y = 0; y &lt; 12; y++)
+{
+    canvas.SetPixel(0, y, Color.Blue);
+    canvas.SetPixel(23, y, Color.Blue);
+}</code></pre>
+      <p>Powód zmiany: znak <code>#</code> opisywał komórkę tekstową, a teraz granica jest kolorowym pikselem na obiekcie <code>Canvas</code>.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="entities-title">
+      <div class="block-heading"><span class="block-number">05</span><div><p class="eyebrow">CZĘŚĆ II / KROK 3</p><h2 id="entities-title">Narysuj potwory i gracza z obiektów</h2></div></div>
+      <p>Nie twórz nowych danych. <code>MapRenderer.Draw</code> ma już listę potworów i obiekt <code>Player</code>. Usuń stare wypisywanie symbolu:</p>
+      <pre class="code-block is-legacy"><code>else if (player.X == x &amp;&amp; player.Y == y) Console.Write('@');
+else if (monster != null) Console.Write(monster.Symbol);</code></pre>
+      <p>W zamian, po narysowaniu granic, wklej:</p>
+      <pre class="code-block"><code>foreach (Monster monster in monsters)
+{
+    canvas.SetPixel(
+        monster.X * 2,
+        monster.Y,
+        ThreatColor(monster.Threat));
+}
+
+canvas.SetPixel(player.X * 2, player.Y, Color.Cyan1);</code></pre>
+      <p>Na końcu klasy <code>MapRenderer</code> dodaj metodę pomocniczą. Dzięki niej kolor potwora nadal pochodzi z kolumny <code>Threat</code> w CSV:</p>
+      <pre class="code-block"><code>private Color ThreatColor(string threat)
+{
+    if (threat == "niski") return Color.Green;
+    if (threat == "średni") return Color.Yellow;
+    return Color.Red;
+}</code></pre>
+      <aside class="safety-note"><strong>Dlaczego <code>* 2</code>?</strong><p>Canvas ma dwa razy większą szerokość niż logiczna mapa znakowa. Mnożenie pozycji X rozdziela punkty i poprawia czytelność obrazu w terminalu.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="refresh-title">
+      <div class="block-heading"><span class="block-number">06</span><div><p class="eyebrow">CZĘŚĆ II / KROK 4</p><h2 id="refresh-title">Odświeżaj cały widok po ruchu</h2></div></div>
+      <p>W <code>Game.Run</code> znajdź stare czyszczenie konsoli:</p>
+      <pre class="code-block is-legacy"><code>Console.Clear();
+renderer.Draw(player, monsters);</code></pre>
+      <p>Zamień tylko pierwszą linię:</p>
+      <pre class="code-block"><code>AnsiConsole.Clear();
+renderer.Draw(player, monsters);</code></pre>
+      <p>Nie zmieniaj <code>player.Move(key)</code>. Obiekt <code>Player</code> aktualizuje pozycję, a następna iteracja pętli przekazuje nową pozycję do <code>MapRenderer</code>.</p>
+      <pre class="code-block"><code>if (key == ConsoleKey.Q) playing = false;
+else player.Move(key);</code></pre>
+      <p>Sprawdź: przejdź w prawo, w dół, a potem wróć. Plansza za każdym razem powinna być narysowana od początku.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="image-title">
+      <div class="block-heading"><span class="block-number">07</span><div><p class="eyebrow">CZĘŚĆ II / KROK 5</p><h2 id="image-title">Dodaj obrazek przez CanvasImage</h2></div></div>
+      <p>Wróć do <code>Game.ShowEncounter</code>. Stary kod wyświetla dane przez zwykłą konsolę. Usuń te linie:</p>
+      <pre class="code-block is-legacy"><code>Console.WriteLine("\\nSpotykasz: " + monster.Name);
+Console.WriteLine("Punkty życia: " + monster.Health);
+Console.ReadKey(true);</code></pre>
+      <p>Na górze <code>Game.cs</code> dodaj:</p>
+      <pre class="code-block"><code>using Spectre.Console;</code></pre>
+      <p>Wklej w ich miejsce markup Spectre.Console oraz ścieżkę do obrazka z danych potwora:</p>
+      <pre class="code-block"><code>string path = Path.Combine(
+    AppContext.BaseDirectory,
+    "Assets", "Monsters", monster.ImageFile);
+
+AnsiConsole.MarkupLine(
+    "\\n[bold yellow]Spotkanie: " +
+    Markup.Escape(monster.Name) + "[/]");
+AnsiConsole.MarkupLine("HP: [bold red]" + monster.Health + "[/]");
+AnsiConsole.MarkupLine(
+    "Zagrożenie: " + Markup.Escape(monster.Threat));</code></pre>
+      <p>Następnie dodaj bezpieczne wczytanie obrazu:</p>
+      <pre class="code-block"><code>if (File.Exists(path))
+{
+    CanvasImage image = new CanvasImage(path).MaxWidth(16);
+    AnsiConsole.Write(image);
+}
+else
+{
+    AnsiConsole.MarkupLine("[grey]Brak obrazka: " +
+        Markup.Escape(monster.ImageFile) + "[/]");
+}</code></pre>
+      <aside class="safety-note"><strong>Nie łącz <code>Canvas</code> i <code>CanvasImage</code></strong><p><code>Canvas</code> służy do rysowania planszy pikselami. <code>CanvasImage</code> służy do wyświetlenia gotowego pliku PNG. Oba komponenty mogą pojawić się w tym samym widoku, ale mają różne zadania.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="finish-title">
+      <div class="block-heading"><span class="block-number">08</span><div><p class="eyebrow">SPRAWDZENIE</p><h2 id="finish-title">Porównaj zachowanie przed i po</h2></div></div>
+      <ol class="instruction-list"><li>Uruchom wersję startową i zapisz, jak wygląda plansza znakowa.</li><li>Dodaj lub zaktualizuj paczki NuGet.</li><li>Podmień implementację <code>MapRenderer.Draw</code>.</li><li>Uruchom program i sprawdź Canvas bez potworów, potem dodaj potwory.</li><li>Sprawdź odświeżanie po każdym ruchu.</li><li>Wejdź na pole potwora i sprawdź dane oraz obrazek.</li><li>Zmień nazwę jednego PNG. Program powinien pokazać komunikat zamiast wyjątku.</li><li>Wykonaj <code>dotnet build</code>.</li></ol>
+      <ul class="checklist"><li><span class="check-box" aria-hidden="true"></span><span><code>CsvHelper</code> nadal wczytuje te same dane.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Plansza korzysta z <code>Canvas</code>.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Pozycja gracza pochodzi z obiektu <code>Player</code>.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Kolor potwora pochodzi z <code>Threat</code>.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Obrazek korzysta z <code>CanvasImage</code>.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Brak PNG nie kończy programu.</span></li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="independent-title">
+      <div class="block-heading"><span class="block-number">09</span><div><p class="eyebrow">PRACA SAMODZIELNA / EKSPERYMENTY</p><h2 id="independent-title">Rozszerz gotowy kod</h2></div></div>
+      <p>Wykonaj oba zadania po zakończeniu refaktoryzacji. Nie zmieniaj <code>MonsterLoader</code> ani formatu CSV z podstawowej wersji. Każde zadanie wykonaj na osobnym branchu albo zapisz wyraźny commit.</p>
+
+      <div class="role-grid">
+        <article class="role-card is-a">
+          <span class="role-badge">ZADANIE A / PLANSZA</span>
+          <h4>Różne typy terenu</h4>
+          <p>Rozbuduj <code>MapRenderer</code>, aby plansza miała kilka rodzajów pól:</p>
+          <ul>
+            <li>zwykła podłoga — szary kolor,</li>
+            <li>woda — niebieski kolor,</li>
+            <li>lawa — czerwony kolor,</li>
+            <li>ściana — ciemny kolor.</li>
+          </ul>
+          <p>Utwórz klasę <code>Tile</code> albo prosty model opisujący pole. Przygotuj kolekcję pól planszy i dodaj metodę, która wybiera kolor pola. Wykorzystaj <code>Canvas.SetPixel</code>.</p>
+          <div class="framework-note"><div class="info-table-wrap"><table class="info-table"><thead><tr><th>Warunek</th><th>Oczekiwany efekt</th></tr></thead><tbody><tr><td>Model terenu</td><td>Typ pola nie jest zakodowany bezpośrednio w każdej instrukcji rysowania.</td></tr><tr><td>Renderer</td><td><code>MapRenderer</code> pobiera typ pola i wybiera kolor.</td></tr><tr><td>Player/Monster</td><td>Istniejące klasy nadal działają bez zmian.</td></tr></tbody></table></div></div>
+          <p><strong>Pytania kontrolne:</strong> Czy możesz dodać nowy typ terenu bez przepisywania całej metody <code>Draw</code>? Która klasa odpowiada za dane pola, a która za ich kolor?</p>
+        </article>
+
+        <article class="role-card is-b">
+          <span class="role-badge">ZADANIE B / INTERFEJS</span>
+          <h4>Panel statusu gracza</h4>
+          <p>Dodaj pod planszą panel informacyjny zbudowany przez <code>Panel</code> albo <code>Table</code> z <code>Spectre.Console</code>.</p>
+          <p>Panel powinien pokazywać:</p>
+          <ul>
+            <li>aktualną pozycję gracza,</li>
+            <li>liczbę potworów na planszy,</li>
+            <li>nazwę najbliższego potwora albo komunikat „brak potwora w pobliżu”,</li>
+            <li>informację o sterowaniu.</li>
+          </ul>
+          <p>Dodaj osobną metodę albo klasę odpowiedzialną za panel. Pobieraj dane z obiektów <code>Player</code> i <code>Monster</code>. Nie umieszczaj logiki panelu w <code>MapRenderer</code>.</p>
+          <div class="framework-note"><div class="info-table-wrap"><table class="info-table"><thead><tr><th>Element</th><th>Do czego go użyć</th></tr></thead><tbody><tr><td><code>Panel</code></td><td>Opakowanie informacji w ramkę z nagłówkiem.</td></tr><tr><td><code>Table</code></td><td>Wiersze „Nazwa / Wartość” dla statusu gracza.</td></tr><tr><td><code>Markup.Escape</code></td><td>Bezpieczne wyświetlanie tekstu z danych.</td></tr></tbody></table></div></div>
+          <p><strong>Pytania kontrolne:</strong> Czy panel odświeża się po ruchu? Czy <code>Game</code> tylko koordynuje komponenty, a panel ma własną odpowiedzialność?</p>
+        </article>
+      </div>
+
+      <ul class="checklist"><li><span class="check-box" aria-hidden="true"></span><span>Wykonałem zadanie A i sprawdziłem kilka typów terenu.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Wykonałem zadanie B i panel odświeża się po ruchu.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Nie zmieniłem <code>MonsterLoader</code> ani podstawowego CSV.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Nowe odpowiedzialności są wydzielone do sensownych metod lub klas.</span></li></ul>
+    </section>
+
+    <section class="section-block troubleshooting" aria-labelledby="help-title">
+      <div class="block-heading"><span class="block-number">10</span><div><p class="eyebrow">DIAGNOSTYKA</p><h2 id="help-title">Najczęstsze problemy</h2></div></div>
+      <details><summary>Wystąpił błąd obniżenia wersji <code>Spectre.Console</code></summary><p>Zaktualizuj bezpośrednią paczkę <code>Spectre.Console</code> do <code>0.57.2</code>, a dopiero potem dodaj <code>Spectre.Console.ImageSharp 0.57.2</code>.</p></details>
+      <details><summary>Nie znaleziono <code>Canvas</code></summary><p>Sprawdź <code>using Spectre.Console;</code> w <code>MapRenderer.cs</code> i wersję paczki <code>Spectre.Console</code>.</p></details>
+      <details><summary>Nie znaleziono <code>CanvasImage</code></summary><p>Sprawdź, czy dodano <code>Spectre.Console.ImageSharp</code> oraz <code>using Spectre.Console;</code> w <code>Game.cs</code>.</p></details>
+      <details><summary>Plansza nie odświeża się po ruchu</summary><p>W pętli użyj <code>AnsiConsole.Clear()</code>, nie <code>Console.Clear()</code>. Następnie wywołaj <code>renderer.Draw(player, monsters)</code>.</p></details>
+      <details><summary>Nie znaleziono obrazka</summary><p>Sprawdź nazwę w kolumnie <code>ImageFile</code>, katalog <code>Assets/Monsters</code> i element <code>Content</code> w pliku projektu.</p></details>
+    </section>
+
+    <section class="next-step" aria-label="Koniec laboratorium"><span class="note-index">LAB 10 / KONIEC</span><p>Oddaj projekt z krótkim README opisującym podział klas, paczki NuGet oraz różnicę między <code>Canvas</code> i <code>CanvasImage</code>.</p><a href="../index.html">Wróć do kursu →</a></section>
+  </main>
+  <footer class="site-footer"><span>WARSZTAT PROGRAMISTY <span class="footer-slash">/</span> PJATK GDAŃSK</span><span>PRG-WPR <span class="footer-slash">·</span> 2026–27</span></footer>
+</body>
+</html>
