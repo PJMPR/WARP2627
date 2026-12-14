@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <meta name="description" content="Laboratorium 11: live coding GitHub Actions — publikowanie gry .NET jako artefaktów dla Windows i Linux.">
+  <title>11. Gra do pobrania z GitHub Actions | Warsztat Programisty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script src="../assets/js/code-copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Warsztat Programisty, strona główna"><span class="wordmark-symbol" aria-hidden="true">W<span>/</span></span><span>WARSZTAT<br>PROGRAMISTY</span></a>
+    <nav class="site-nav" aria-label="Nawigacja główna">
+      <a class="nav-link" href="../index.html">Kurs</a>
+      <a class="nav-link is-current" href="lab-11.html" aria-current="page">Laboratorium 11</a>
+      <a class="nav-external" href="https://docs.github.com/actions/using-workflows/storing-workflow-data-as-artifacts" target="_blank" rel="noreferrer">Dokumentacja artefaktów <span aria-hidden="true">↗</span></a>
+    </nav>
+    <span class="header-code">MODUŁ / 11</span>
+  </header>
+
+  <main id="main" class="lab-page">
+    <nav class="breadcrumbs" aria-label="Okruszki nawigacyjne"><a href="../index.html">Kurs</a><span aria-hidden="true">/</span><span aria-current="page">Laboratorium 11</span></nav>
+
+    <section class="lab-hero" aria-labelledby="lab-title">
+      <div>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> LABORATORIUM 11 <span class="eyebrow-divider">/</span> LIVE CODING</p>
+        <h1 id="lab-title">Od kodu źródłowego<br><span>do gry do pobrania</span></h1>
+        <p class="intro-lede">Wracamy do GitHub Actions i zamieniamy działający projekt z poprzednich zajęć w produkt dla gracza. Wspólnie przygotujemy workflow, który publikuje samodzielne paczki gry dla Windows i Linux, wysyła je jako artefakty i pozwala pobrać gotowy program bez klonowania repozytorium.</p>
+      </div>
+      <aside class="lab-readout" aria-label="Zakres laboratorium"><span class="data-label">TRYB</span><strong>LIVE CODING</strong><span class="readout-rule" aria-hidden="true"></span><span class="data-label">REZULTAT</span><strong>2 PACZKI GRY</strong></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="mode-title">
+      <div class="block-heading"><span class="block-number">00</span><div><p class="eyebrow">SPOSÓB PRACY</p><h2 id="mode-title">Budujemy pipeline razem</h2></div></div>
+      <p>Prowadzący dodaje po jednym fragmencie workflow. Studenci równolegle wykonują tę samą zmianę, robią commit i obserwują wynik w zakładce <strong>Actions</strong>. Nie wklejamy od razu kompletnego pliku.</p>
+      <ol class="instruction-list">
+        <li><strong>Przewidujemy.</strong> Zanim dopiszemy krok, ustalamy jego wejście, wyjście i spodziewany plik.</li>
+        <li><strong>Kodujemy.</strong> Dodajemy jeden mały fragment YAML.</li>
+        <li><strong>Wysyłamy.</strong> Commit i push uruchamiają nową wersję workflow.</li>
+        <li><strong>Czytamy log.</strong> Sprawdzamy polecenie, katalog wyjściowy i status stepu.</li>
+        <li><strong>Pobieramy.</strong> Na końcu testujemy artefakt tak, jak zrobiłby to gracz.</li>
+      </ol>
+      <aside class="safety-note"><strong>Cel zajęć</strong><p>Nie tworzymy instalatora i nie publikujemy gry w sklepie. Przygotowujemy powtarzalny build oraz pliki do pobrania przypisane do konkretnego uruchomienia workflow.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="goals-title">
+      <div class="block-heading"><span class="block-number">01</span><div><p class="eyebrow">CELE</p><h2 id="goals-title">Po spotkaniu potrafisz</h2></div></div>
+      <ul class="outcome-list">
+        <li>Wyjaśnić różnicę między <code>dotnet build</code> i <code>dotnet publish</code>.</li>
+        <li>Rozróżnić aplikację framework-dependent i self-contained.</li>
+        <li>Opublikować projekt dla konkretnego Runtime Identifier, np. <code>win-x64</code>.</li>
+        <li>Użyć matrix strategy do przygotowania kilku wariantów programu.</li>
+        <li>Przesłać katalog przez <code>actions/upload-artifact</code>.</li>
+        <li>Pobrać artefakt z GitHuba i uruchomić grę bez kodu źródłowego.</li>
+      </ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="start-title">
+      <div class="block-heading"><span class="block-number">02</span><div><p class="eyebrow">PUNKT STARTOWY</p><h2 id="start-title">Sprawdź grę przed automatyzacją</h2></div></div>
+      <p>Użyj ukończonej gry z laboratorium 10. W przykładach ścieżka do projektu to:</p>
+      <pre class="code-block"><code>src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj</code></pre>
+      <p>Jeżeli Twój projekt znajduje się gdzie indziej, od razu zapisz jego prawdziwą ścieżkę. Uruchom kontrolę lokalną:</p>
+      <pre class="code-block"><code>dotnet restore "src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj"
+dotnet build "src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj" --configuration Release
+dotnet run --project "src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj"</code></pre>
+      <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>Projekt buduje się bez błędów.</li><li>Gra uruchamia się i wczytuje CSV.</li><li>Po spotkaniu z potworem widoczny jest obrazek PNG.</li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="publish-title">
+      <div class="block-heading"><span class="block-number">03</span><div><p class="eyebrow">EKSPERYMENT LOKALNY</p><h2 id="publish-title">Zbuduj program dla gracza</h2></div></div>
+      <p>Zanim otworzymy plik YAML, poznamy wszystkie polecenia <code>dotnet</code>, które za chwilę wykona GitHub Actions. Najpierw uruchamiamy je samodzielnie w terminalu, sprawdzamy rezultat, a dopiero później zapisujemy tę samą procedurę jako workflow.</p>
+
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">01</span><div><p class="eyebrow">DOTNET RESTORE</p><h3>Odtwórz zależności dla wybranego systemu</h3></div></div>
+        <pre class="code-block"><code>dotnet restore "src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj" `
+  --runtime win-x64</code></pre>
+        <p><code>dotnet restore</code> czyta plik projektu oraz zależności <code>PackageReference</code>, a następnie pobiera brakujące paczki NuGet. W tej grze są to między innymi <code>CsvHelper</code>, <code>Spectre.Console</code> i <code>Spectre.Console.ImageSharp</code>.</p>
+        <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Fragment</th><th>Znaczenie</th></tr></thead><tbody>
+          <tr><td><code>dotnet</code></td><td>Uruchamia narzędzie wiersza poleceń .NET SDK.</td></tr>
+          <tr><td><code>restore</code></td><td>Wybiera operację odtworzenia zależności projektu.</td></tr>
+          <tr><td>Ścieżka do <code>.csproj</code></td><td>Wskazuje dokładnie ten projekt, którego zależności mają zostać odtworzone. Cudzysłowy zabezpieczają ścieżkę zawierającą spacje.</td></tr>
+          <tr><td><code>--runtime win-x64</code></td><td>Odtwarza również składniki potrzebne do publikacji dla 64-bitowego Windows. Ten sam RID musi później otrzymać <code>dotnet publish</code>.</td></tr>
+        </tbody></table></div>
+        <p>Restore nie tworzy gotowej gry. Przygotowuje środowisko i plik <code>project.assets.json</code>, z którego kolejne polecenia odczytują rozstrzygnięte wersje zależności.</p>
+      </article>
+
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">02</span><div><p class="eyebrow">DOTNET BUILD</p><h3>Zrozum, co robi kompilacja</h3></div></div>
+        <p>Projekt .NET można budować w różnych konfiguracjach. Dwie standardowe konfiguracje to <code>Debug</code> i <code>Release</code>. Korzystają z tego samego kodu źródłowego, ale kompilator przygotowuje je do innych zastosowań.</p>
+        <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Cecha</th><th><code>Debug</code></th><th><code>Release</code></th></tr></thead><tbody>
+          <tr><td>Główne zastosowanie</td><td>Tworzenie programu, szukanie błędów i praca z debuggerem.</td><td>Test końcowy, publikacja i przekazanie programu użytkownikowi.</td></tr>
+          <tr><td>Optymalizacje</td><td>Zwykle ograniczone, aby wykonanie programu łatwiej odpowiadało kolejnym liniom kodu.</td><td>Włączone; kompilator może upraszczać, łączyć lub przestawiać instrukcje, aby program działał wydajniej.</td></tr>
+          <tr><td>Debugowanie krok po kroku</td><td>Najbardziej przewidywalne. Łatwiej obserwować zmienne i zatrzymywać się na kolejnych liniach.</td><td>Możliwe, ale optymalizacje mogą usuwać zmienne albo zmieniać kolejność wykonywania widoczną w debuggerze.</td></tr>
+          <tr><td>Symbole debugowania</td><td>Powstają pliki <code>.pdb</code> łączące skompilowany program z kodem źródłowym.</td><td>Mogą również powstać, ale w końcowej paczce tego laboratorium wyłączamy je przez <code>-p:DebugType=None</code>.</td></tr>
+          <tr><td>Domyślny katalog</td><td><code>bin/Debug/net10.0</code></td><td><code>bin/Release/net10.0</code></td></tr>
+          <tr><td>Wydajność i rozmiar</td><td>Nie są najważniejszym celem tej konfiguracji.</td><td>Konfiguracja jest przygotowana z myślą o gotowym produkcie, choć faktyczny rozmiar zależy też od sposobu publikacji.</td></tr>
+        </tbody></table></div>
+        <aside class="safety-note"><strong>Debug nie oznacza „wersji z błędami”</strong><p>Nazwa określa sposób kompilacji, a nie jakość programu. Ten sam błąd może występować w obu konfiguracjach. Release także można uruchomić pod debuggerem, jednak analiza zoptymalizowanego kodu bywa mniej wygodna.</p></aside>
+        <p>Jeżeli nie podamy konfiguracji, polecenia <code>dotnet build</code> i <code>dotnet run</code> użyją domyślnie <code>Debug</code>. W tym laboratorium jawnie wybieramy <code>Release</code>, ponieważ przygotowujemy grę dla odbiorcy, a nie bieżącą sesję programowania.</p>
+        <pre class="code-block"><code>dotnet build "src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj" `
+  --configuration Release `
+  --no-restore</code></pre>
+        <p><code>dotnet build</code> kompiluje kod i sprawdza, czy projekt jest poprawny. Wynik trafia domyślnie do katalogu <code>bin/Release</code>. To dobre polecenie do kontroli projektu, ale sam katalog builda nie jest jeszcze paczką przygotowaną dla gracza.</p>
+        <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Opcja</th><th>Znaczenie</th></tr></thead><tbody>
+          <tr><td><code>--configuration Release</code></td><td>Wybiera konfigurację przeznaczoną do wydania zamiast domyślnego wariantu Debug.</td></tr>
+          <tr><td><code>--no-restore</code></td><td>Nie wykonuje ponownie restore. Możemy użyć tej opcji, ponieważ zależności odtworzyliśmy w poprzednim kroku.</td></tr>
+        </tbody></table></div>
+        <aside class="safety-note"><strong>Dlaczego nie dodamy osobnego builda do workflow?</strong><p><code>dotnet publish</code> domyślnie również kompiluje projekt. Osobny <code>dotnet build</code> byłby poprawny jako dodatkowa kontrola, ale w tym laboratorium nie chcemy wykonywać tej samej kompilacji dwa razy.</p></aside>
+      </article>
+
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">03</span><div><p class="eyebrow">DOTNET PUBLISH</p><h3>Przygotuj kompletną paczkę dla gracza</h3></div></div>
+        <p><code>dotnet publish</code> kompiluje aplikację, wybiera pliki potrzebne w czasie działania i umieszcza je w katalogu przeznaczonym do dystrybucji. To właśnie zawartość tego katalogu wyślemy później jako artefakt.</p>
+      <pre class="code-block"><code>dotnet publish "src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj" `
+  --configuration Release `
+  --runtime win-x64 `
+  --self-contained true `
+  --no-restore `
+  --output artifacts/win-x64 `
+  -p:PublishSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:DebugType=None</code></pre>
+        <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Opcja</th><th>Znaczenie</th></tr></thead><tbody>
+        <tr><td><code>--configuration Release</code></td><td>Wariant przeznaczony do dystrybucji.</td></tr>
+        <tr><td><code>--runtime win-x64</code></td><td>Program dla 64-bitowego Windows.</td></tr>
+        <tr><td><code>--self-contained true</code></td><td>Dołącza runtime .NET; gracz nie musi go instalować.</td></tr>
+        <tr><td><code>--no-restore</code></td><td>Wykorzystuje zależności przygotowane przez wcześniejsze <code>dotnet restore</code> zamiast ponownie je pobierać.</td></tr>
+        <tr><td><code>--output</code></td><td>Umieszcza gotową paczkę w przewidywalnym katalogu.</td></tr>
+        <tr><td><code>-p:PublishSingleFile=true</code></td><td>Przekazuje właściwość MSBuild łączącą kod i większość zależności w jeden plik wykonywalny.</td></tr>
+        <tr><td><code>-p:IncludeNativeLibrariesForSelfExtract=true</code></td><td>Dołącza biblioteki natywne do pojedynczego pliku; podczas uruchomienia mogą zostać automatycznie rozpakowane.</td></tr>
+        <tr><td><code>-p:DebugType=None</code></td><td>Nie tworzy plików symboli debugowania <code>.pdb</code>, które nie są potrzebne graczowi.</td></tr>
+        </tbody></table></div>
+        <aside class="safety-note"><strong>„Jeden plik” nie znaczy „tylko jeden plik”</strong><p>Dane CSV i obrazy PNG pozostają obok programu, ponieważ gra otwiera je w czasie działania. Do artefaktu wysyłamy cały katalog publikacji, nie sam plik <code>.exe</code>.</p></aside>
+      </article>
+
+      <article class="lesson-step">
+        <div class="step-heading"><span class="step-number">04</span><div><p class="eyebrow">WERYFIKACJA</p><h3>Sprawdź wynik przed zapisaniem YAML</h3></div></div>
+        <p>Po publikacji obejrzyj katalog i uruchom program bezpośrednio z niego:</p>
+        <pre class="code-block"><code>Get-ChildItem artifacts/win-x64 -Recurse
+./artifacts/win-x64/Wpr.Lab10.Bestiary.exe</code></pre>
+        <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>Katalog zawiera plik wykonywalny gry.</li><li>Obok programu znajdują się katalogi <code>Data</code> i <code>Assets</code>.</li><li>Gra działa po uruchomieniu z katalogu publikacji.</li><li>Potrafisz wyjaśnić, co wniosło każde z trzech poleceń: restore, build i publish.</li></ul>
+        <p>Dopiero po tym sprawdzeniu przechodzimy do YAML. GitHub Actions nie wykona innej magii — uruchomi na runnerze te same polecenia, w tej samej kolejności, ale bez ręcznej obsługi.</p>
+      </article>
+    </section>
+
+    <section class="section-block" aria-labelledby="skeleton-title">
+      <div class="block-heading"><span class="block-number">04</span><div><p class="eyebrow">WORKFLOW / ETAP 1</p><h2 id="skeleton-title">Utwórz szkielet pipeline</h2></div></div>
+      <p>Utwórz plik <code>.github/workflows/package-game.yml</code>. Zaczynamy od ręcznego uruchomienia, checkoutu i konfiguracji .NET.</p>
+      <pre class="code-block"><code>name: Package game
+
+on:
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: 10.0.x
+  PROJECT_PATH: src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}</code></pre>
+      <pre class="code-block"><code>git add .github/workflows/package-game.yml
+git commit -m "ci: add game packaging workflow"
+git push</code></pre>
+      <p>W zakładce <strong>Actions</strong> wybierz <strong>Package game</strong>, kliknij <strong>Run workflow</strong> i przeczytaj log obu kroków.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="first-artifact-title">
+      <div class="block-heading"><span class="block-number">05</span><div><p class="eyebrow">WORKFLOW / ETAP 2</p><h2 id="first-artifact-title">Opublikuj pierwszą paczkę Windows</h2></div></div>
+      <p>Na końcu listy <code>steps</code> dodaj restore, publish i upload. Na razie przygotowujemy tylko jeden system.</p>
+      <pre class="code-block"><code>      - name: Restore dependencies
+        run: dotnet restore "$PROJECT_PATH" --runtime win-x64
+
+      - name: Publish Windows game
+        run: &gt;-
+          dotnet publish "$PROJECT_PATH"
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --no-restore
+          --output artifacts/win-x64
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+
+      - name: Upload Windows game
+        uses: actions/upload-artifact@v4
+        with:
+          name: bestiary-windows-x64-${{ github.sha }}
+          path: artifacts/win-x64/
+          if-no-files-found: error
+          retention-days: 14</code></pre>
+      <p>Zapis <code>&gt;-</code> pozwala czytelnie rozłożyć jedno długie polecenie na kilka linii YAML. <code>github.sha</code> wiąże nazwę paczki z dokładnym commitem.</p>
+      <pre class="code-block"><code>git add .github/workflows/package-game.yml
+git commit -m "ci: publish Windows game artifact"
+git push</code></pre>
+      <ol class="instruction-list"><li>Uruchom workflow.</li><li>Otwórz stronę podsumowania runu.</li><li>W sekcji <strong>Artifacts</strong> pobierz paczkę Windows.</li><li>Rozpakuj ZIP i sprawdź obecność programu, <code>Data/monsters.csv</code> i katalogu <code>Assets</code>.</li></ol>
+    </section>
+
+    <section class="section-block" aria-labelledby="matrix-title">
+      <div class="block-heading"><span class="block-number">06</span><div><p class="eyebrow">WORKFLOW / ETAP 3</p><h2 id="matrix-title">Dodaj Linux bez kopiowania joba</h2></div></div>
+      <p>Matrix uruchomi ten sam job dwa razy z różnymi danymi. Pod <code>runs-on</code> dodaj:</p>
+      <pre class="code-block"><code>    strategy:
+      matrix:
+        include:
+          - runtime: win-x64
+            artifact-name: bestiary-windows-x64
+          - runtime: linux-x64
+            artifact-name: bestiary-linux-x64</code></pre>
+      <p>Zmień nazwę joba, aby oba warianty były czytelne:</p>
+      <pre class="code-block"><code>    name: Package ${{ matrix.artifact-name }}</code></pre>
+      <p>Następnie zastąp stałe <code>win-x64</code> wartościami z matrix:</p>
+      <pre class="code-block"><code>      - name: Restore dependencies
+        run: dotnet restore "$PROJECT_PATH" --runtime "${{ matrix.runtime }}"
+
+      - name: Publish self-contained game
+        run: &gt;-
+          dotnet publish "$PROJECT_PATH"
+          --configuration Release
+          --runtime "${{ matrix.runtime }}"
+          --self-contained true
+          --no-restore
+          --output "artifacts/${{ matrix.runtime }}"
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+
+      - name: Upload game artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact-name }}-${{ github.sha }}
+          path: artifacts/${{ matrix.runtime }}/
+          if-no-files-found: error
+          retention-days: 14</code></pre>
+      <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>Run pokazuje dwa równoległe joby.</li><li>Każdy job publikuje inny RID.</li><li>Podsumowanie zawiera dwa osobne artefakty.</li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="trigger-title">
+      <div class="block-heading"><span class="block-number">07</span><div><p class="eyebrow">WORKFLOW / ETAP 4</p><h2 id="trigger-title">Buduj paczki po zmianie main</h2></div></div>
+      <p>Zachowaj przycisk ręczny i dodaj automatyczne uruchamianie po pushu do <code>main</code>:</p>
+      <pre class="code-block"><code>on:
+  workflow_dispatch:
+  push:
+    branches: [main]</code></pre>
+      <pre class="code-block"><code>git add .github/workflows/package-game.yml
+git commit -m "ci: package game after push to main"
+git push</code></pre>
+      <aside class="safety-note"><strong>Artefakt a Release</strong><p>Artefakt jest technicznym wynikiem konkretnego runu i może wygasnąć. GitHub Release jest trwałym wydaniem dla użytkowników. Na tych zajęciach kończymy na artefaktach; Release może być rozszerzeniem.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="test-title">
+      <div class="block-heading"><span class="block-number">08</span><div><p class="eyebrow">TEST ODBIORCY</p><h2 id="test-title">Pobierz grę jak zwykły gracz</h2></div></div>
+      <ol class="instruction-list">
+        <li>Otwórz zakończony run na GitHubie.</li>
+        <li>Pobierz artefakt odpowiedni dla swojego systemu.</li>
+        <li>Rozpakuj całe archiwum do nowego katalogu poza repozytorium.</li>
+        <li>Na Windows uruchom plik <code>Wpr.Lab10.Bestiary.exe</code>.</li>
+        <li>Na Linuksie nadaj prawo wykonania: <code>chmod +x Wpr.Lab10.Bestiary</code>, a potem uruchom <code>./Wpr.Lab10.Bestiary</code>.</li>
+        <li>Sprawdź planszę, ruch, dane CSV i obrazki potworów.</li>
+      </ol>
+      <aside class="safety-note"><strong>Ostrzeżenie systemu</strong><p>Windows może ostrzec przed niepodpisanym programem pobranym z Internetu. To oczekiwane dla ćwiczenia bez certyfikatu podpisu kodu. Uruchamiaj wyłącznie artefakt ze swojego zaufanego repozytorium.</p></aside>
+    </section>
+
+    <section class="section-block troubleshooting" aria-labelledby="problems-title">
+      <div class="block-heading"><span class="block-number">09</span><div><p class="eyebrow">DIAGNOSTYKA</p><h2 id="problems-title">Najczęstsze problemy</h2></div></div>
+      <details><summary>Workflow nie znajduje projektu</summary><p>Porównaj <code>PROJECT_PATH</code> z rzeczywistą ścieżką od katalogu głównego repozytorium. Runner Linux rozróżnia wielkie i małe litery.</p></details>
+      <details><summary>Restore działa, ale publish zgłasza brak assets file dla RID</summary><p>Restore musi otrzymać ten sam parametr <code>--runtime</code> co publish. Dla matrix użyj <code>${{ matrix.runtime }}</code> w obu krokach.</p></details>
+      <details><summary>Upload artifact nie znajduje plików</summary><p>Wartość <code>path</code> musi wskazywać dokładnie katalog podany w <code>dotnet publish --output</code>. Pozostaw <code>if-no-files-found: error</code>, aby problem nie został ukryty.</p></details>
+      <details><summary>Gra startuje, ale nie znajduje CSV albo obrazów</summary><p>Sprawdź cały ZIP, a nie tylko plik wykonywalny. W projekcie pliki treści muszą mieć ustawione kopiowanie do katalogu wyjściowego. Rozpakuj pełną strukturę katalogów.</p></details>
+      <details><summary>Paczka jest duża</summary><p>To koszt wariantu self-contained: każda paczka zawiera runtime .NET dla swojego systemu. Dzięki temu odbiorca nie musi niczego instalować.</p></details>
+      <details><summary>Nie mogę uruchomić paczki Linux na Windows</summary><p>RID określa docelowy system. Pobierz <code>windows-x64</code> na Windows albo uruchom wariant Linux w prawdziwym środowisku Linux.</p></details>
+    </section>
+
+    <section class="section-block" aria-labelledby="done-title">
+      <div class="block-heading"><span class="block-number">10</span><div><p class="eyebrow">KRYTERIA UKOŃCZENIA</p><h2 id="done-title">Gotowy produkt zajęć</h2></div></div>
+      <ul class="checklist">
+        <li><span class="check-box" aria-hidden="true"></span><span>Repozytorium zawiera <code>.github/workflows/package-game.yml</code>.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Workflow można uruchomić ręcznie i uruchamia się po pushu do <code>main</code>.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Matrix przygotowuje warianty <code>win-x64</code> i <code>linux-x64</code>.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Obie paczki są self-contained i powstają przez <code>dotnet publish</code>.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Nazwy artefaktów zawierają system, architekturę i SHA commita.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Brak plików powoduje błąd uploadu, a retencja wynosi 14 dni.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Pobrany ZIP zawiera program, CSV oraz obrazy.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Gra uruchamia się po rozpakowaniu poza repozytorium.</span></li>
+      </ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="extra-title">
+      <div class="block-heading"><span class="block-number">11</span><div><p class="eyebrow">JEŚLI ZOSTANIE CZAS</p><h2 id="extra-title">Wersja i suma kontrolna</h2></div></div>
+      <p>Dodaj wersję podawaną przy ręcznym uruchomieniu, a następnie dołącz ją do nazwy artefaktu. Alternatywnie wygeneruj plik SHA-256, aby odbiorca mógł sprawdzić integralność programu.</p>
+      <pre class="code-block"><code>      - name: Create SHA-256 checksum
+        shell: bash
+        run: |
+          cd "artifacts/${{ matrix.runtime }}"
+          sha256sum * &gt; SHA256SUMS.txt</code></pre>
+      <p>Umieść ten krok po publish, ale przed uploadem. Zastanów się wspólnie: co powinna oznaczać wersja gry i dlaczego suma kontrolna nie zastępuje podpisu cyfrowego?</p>
+    </section>
+
+    <div class="next-step"><span class="note-index">KONIEC / LAB 11</span><p>Kod źródłowy stał się powtarzalnym produktem. Każdy zielony run wskazuje dokładny commit i dostarcza dwie gotowe paczki gry.</p><a href="../index.html">WRÓĆ DO KURSU →</a></div>
+  </main>
+
+  <footer class="site-footer"><span>WARSZTAT PROGRAMISTY <span class="footer-slash">/</span> PJATK GDAŃSK</span><span>PRG-WPR <span class="footer-slash">·</span> 2026–27</span></footer>
+</body>
+</html>

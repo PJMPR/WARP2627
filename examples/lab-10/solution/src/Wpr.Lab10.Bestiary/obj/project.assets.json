@@ -194,19 +194,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\adamu\\.nuget\\packages\\": {}
+    "C:\\Users\\aurbanow\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\git\\WARP2627\\examples\\lab-10\\solution\\src\\Wpr.Lab10.Bestiary\\Wpr.Lab10.Bestiary.csproj",
+      "projectUniqueName": "C:\\PJATK\\Materiały\\PRG_WPR\\git\\WARP2627\\examples\\lab-10\\solution\\src\\Wpr.Lab10.Bestiary\\Wpr.Lab10.Bestiary.csproj",
       "projectName": "Wpr.Lab10.Bestiary",
-      "projectPath": "D:\\git\\WARP2627\\examples\\lab-10\\solution\\src\\Wpr.Lab10.Bestiary\\Wpr.Lab10.Bestiary.csproj",
-      "packagesPath": "C:\\Users\\adamu\\.nuget\\packages\\",
-      "outputPath": "D:\\git\\WARP2627\\examples\\lab-10\\solution\\src\\Wpr.Lab10.Bestiary\\obj\\",
+      "projectPath": "C:\\PJATK\\Materiały\\PRG_WPR\\git\\WARP2627\\examples\\lab-10\\solution\\src\\Wpr.Lab10.Bestiary\\Wpr.Lab10.Bestiary.csproj",
+      "packagesPath": "C:\\Users\\aurbanow\\.nuget\\packages\\",
+      "outputPath": "C:\\PJATK\\Materiały\\PRG_WPR\\git\\WARP2627\\examples\\lab-10\\solution\\src\\Wpr.Lab10.Bestiary\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\adamu\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\aurbanow\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -231,7 +231,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.300"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
@@ -267,7 +267,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.301/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -550,7 +550,7 @@
       "code": "NU1902",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Pakiet „SixLabors.ImageSharp” 3.1.12 ma znane umiarkowana luki w zabezpieczeniach o ważności, https://github.com/advisories/GHSA-gwg2-r3hj-4w44",
+      "message": "Package 'SixLabors.ImageSharp' 3.1.12 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-gwg2-r3hj-4w44",
       "libraryId": "SixLabors.ImageSharp",
       "targetGraphs": [
         "net10.0"
@@ -560,7 +560,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Pakiet „SixLabors.ImageSharp” 3.1.12 ma znane wysoka luki w zabezpieczeniach o ważności, https://github.com/advisories/GHSA-j3p4-wp97-rph4",
+      "message": "Package 'SixLabors.ImageSharp' 3.1.12 has a known high severity vulnerability, https://github.com/advisories/GHSA-j3p4-wp97-rph4",
       "libraryId": "SixLabors.ImageSharp",
       "targetGraphs": [
         "net10.0"
@@ -570,7 +570,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Pakiet „SixLabors.ImageSharp” 3.1.12 ma znane wysoka luki w zabezpieczeniach o ważności, https://github.com/advisories/GHSA-j9gm-c75j-xc9q",
+      "message": "Package 'SixLabors.ImageSharp' 3.1.12 has a known high severity vulnerability, https://github.com/advisories/GHSA-j9gm-c75j-xc9q",
       "libraryId": "SixLabors.ImageSharp",
       "targetGraphs": [
         "net10.0"
@@ -580,7 +580,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Pakiet „SixLabors.ImageSharp” 3.1.12 ma znane wysoka luki w zabezpieczeniach o ważności, https://github.com/advisories/GHSA-jjfr-hcj7-qf5w",
+      "message": "Package 'SixLabors.ImageSharp' 3.1.12 has a known high severity vulnerability, https://github.com/advisories/GHSA-jjfr-hcj7-qf5w",
       "libraryId": "SixLabors.ImageSharp",
       "targetGraphs": [
         "net10.0"
@@ -590,7 +590,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Pakiet „SixLabors.ImageSharp” 3.1.12 ma znane wysoka luki w zabezpieczeniach o ważności, https://github.com/advisories/GHSA-v76p-62qx-wwq2",
+      "message": "Package 'SixLabors.ImageSharp' 3.1.12 has a known high severity vulnerability, https://github.com/advisories/GHSA-v76p-62qx-wwq2",
       "libraryId": "SixLabors.ImageSharp",
       "targetGraphs": [
         "net10.0"
@@ -600,7 +600,7 @@
       "code": "NU1902",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "Pakiet „SixLabors.ImageSharp” 3.1.12 ma znane umiarkowana luki w zabezpieczeniach o ważności, https://github.com/advisories/GHSA-wmxv-xphr-5c9g",
+      "message": "Package 'SixLabors.ImageSharp' 3.1.12 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wmxv-xphr-5c9g",
       "libraryId": "SixLabors.ImageSharp",
       "targetGraphs": [
         "net10.0"

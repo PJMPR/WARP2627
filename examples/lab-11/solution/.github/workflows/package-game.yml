@@ -1,0 +1,54 @@
+name: Package game
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: 10.0.x
+  PROJECT_PATH: src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj
+
+jobs:
+  package:
+    name: Package ${{ matrix.artifact-name }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - runtime: win-x64
+            artifact-name: bestiary-windows-x64
+          - runtime: linux-x64
+            artifact-name: bestiary-linux-x64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore "$PROJECT_PATH" --runtime "${{ matrix.runtime }}"
+
+      - name: Publish self-contained game
+        run: >-
+          dotnet publish "$PROJECT_PATH"
+          --configuration Release
+          --runtime "${{ matrix.runtime }}"
+          --self-contained true
+          --no-restore
+          --output "artifacts/${{ matrix.runtime }}"
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+
+      - name: Upload game artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact-name }}-${{ github.sha }}
+          path: artifacts/${{ matrix.runtime }}/
+          if-no-files-found: error
+          retention-days: 14

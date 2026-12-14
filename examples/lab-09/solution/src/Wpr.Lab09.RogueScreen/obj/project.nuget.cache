@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "MyIJN/3Mm2o=",
+  "dgSpecHash": "130LG8tLPj8=",
   "success": true,
-  "projectFilePath": "D:\\git\\WARP2627\\examples\\lab-09\\solution\\src\\Wpr.Lab09.RogueScreen\\Wpr.Lab09.RogueScreen.csproj",
+  "projectFilePath": "C:\\PJATK\\Materiały\\PRG_WPR\\git\\WARP2627\\examples\\lab-09\\solution\\src\\Wpr.Lab09.RogueScreen\\Wpr.Lab09.RogueScreen.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\adamu\\.nuget\\packages\\csvhelper\\33.0.1\\csvhelper.33.0.1.nupkg.sha512",
-    "C:\\Users\\adamu\\.nuget\\packages\\spectre.console\\0.49.1\\spectre.console.0.49.1.nupkg.sha512"
+    "C:\\Users\\aurbanow\\.nuget\\packages\\csvhelper\\33.0.1\\csvhelper.33.0.1.nupkg.sha512",
+    "C:\\Users\\aurbanow\\.nuget\\packages\\spectre.console\\0.49.1\\spectre.console.0.49.1.nupkg.sha512"
   ],
   "logs": []
 }

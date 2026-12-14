@@ -15,7 +15,7 @@
 | 08 | Praca samodzielna | Rozbudowa workflow GitHub Actions |
 | 09 | Live coding | NuGet — korzystanie z paczek i tworzenie własnej paczki |
 | 10 | Praca samodzielna | Własna paczka NuGet i aplikacja kliencka |
-| 11 | Live coding | API, JSON i `localStorage` |
+| 11 | Live coding | Powrót do GitHub Actions — artefakty gry dla Windows i Linux |
 | 12 | Praca samodzielna | Aplikacja korzystająca z API |
 | 13 | Live coding | Podstawy Dockera |
 | 14 | Praca samodzielna | Konteneryzacja i integracja projektu |
@@ -85,21 +85,26 @@ Studenci wykorzystują materiał z laboratorium 09, samodzielnie przygotowując 
 
 Dodanie testów jednostkowych biblioteki albo skonfigurowanie GitHub Actions tak, aby automatycznie budował paczkę jako artefakt workflow. Publikowanie paczki w publicznym repozytorium nie jest wymagane.
 
-## 11. API, JSON i `localStorage` — live coding
+## 11. Powrót do GitHub Actions — artefakty gry — live coding
 
-Prowadzący rozbudowuje wcześniejszą aplikację o dane lokalne i zewnętrzne.
+Prowadzący wspólnie ze studentami wraca do workflow GitHub Actions i przygotowuje ukończoną grę z poprzednich laboratoriów do pobrania przez użytkownika.
 
 ### Zakres
 
-- tablice i obiekty w JavaScript,
-- format JSON,
-- serializacja i deserializacja danych,
-- zapis i odczyt z `localStorage`,
-- pobieranie danych za pomocą `fetch`,
-- `async` i `await`,
-- obsługa błędów,
-- prezentowanie stanu ładowania,
-- wyświetlanie danych pobranych z publicznego API.
+- różnica między `dotnet build` i `dotnet publish`,
+- publikacja self-contained dla wybranego Runtime Identifier,
+- zachowanie plików danych CSV oraz obrazów w katalogu publikacji,
+- przygotowanie paczek dla `win-x64` i `linux-x64`,
+- użycie matrix strategy bez duplikowania jobów,
+- wysyłanie katalogu publikacji przez `actions/upload-artifact`,
+- nazwy artefaktów zawierające platformę i SHA commita,
+- pobranie ZIP-a ze strony uruchomienia workflow,
+- uruchomienie gry poza repozytorium, bez zainstalowanego .NET Runtime,
+- rozróżnienie artefaktu workflow, deploymentu i GitHub Release.
+
+### Rezultat
+
+Każde zielone uruchomienie workflow udostępnia dwie gotowe paczki gry: dla Windows x64 i Linux x64.
 
 ## 12. Aplikacja korzystająca z API — praca samodzielna
 
@@ -186,7 +191,7 @@ Studenci realizują projekt zespołowy wykorzystujący umiejętności zdobyte po
         ↓
 10 Własna paczka NuGet i aplikacja kliencka — praktyka samodzielna
 
-11 API i dane — live coding
+11 Artefakty gry w GitHub Actions — live coding
         ↓
 12 Aplikacja z API — praktyka samodzielna
 
