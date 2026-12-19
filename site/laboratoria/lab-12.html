@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <meta name="description" content="Laboratorium 12: ręczne wydanie gry oraz automatyczne paczki i release przez GitHub Actions.">
+  <title>12. Wydanie gry i paczki z GitHub Actions | Warsztat Programisty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script src="../assets/js/code-copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <a class="wordmark" href="../index.html" aria-label="Warsztat Programisty, strona główna"><span class="wordmark-symbol" aria-hidden="true">W<span>/</span></span><span>WARSZTAT<br>PROGRAMISTY</span></a>
+    <nav class="site-nav" aria-label="Nawigacja główna">
+      <a class="nav-link" href="../index.html">Kurs</a>
+      <a class="nav-link is-current" href="lab-12.html" aria-current="page">Laboratorium 12</a>
+      <a class="nav-external" href="https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository" target="_blank" rel="noreferrer">Dokumentacja wydań <span aria-hidden="true">↗</span></a>
+    </nav>
+    <span class="header-code">MODUŁ / 12</span>
+  </header>
+
+  <main id="main" class="lab-page">
+    <nav class="breadcrumbs" aria-label="Okruszki nawigacji"><a href="../index.html">Kurs</a><span aria-hidden="true">/</span><span aria-current="page">Laboratorium 12</span></nav>
+
+    <section class="lab-hero" aria-labelledby="lab-title">
+      <div>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> LABORATORIUM 12 <span class="eyebrow-divider">/</span> PRACA SAMODZIELNA</p>
+        <h1 id="lab-title">Od publikacji lokalnej<br><span>do wydania na GitHubie</span></h1>
+        <p class="intro-lede">W tym laboratorium przygotujesz prawdziwe wydanie gry <code>Warp.Bestiary</code>. Najpierw ręcznie opublikujesz program, spakujesz go i dodasz do repozytorium jako release. Następnie zmodyfikujesz workflow, aby GitHub Actions wykonywał te same czynności po wypchnięciu taga.</p>
+      </div>
+      <aside class="lab-readout" aria-label="Zakres laboratorium"><span class="data-label">TRYB</span><strong>INDYWIDUALNY</strong><span class="readout-rule" aria-hidden="true"></span><span class="data-label">REZULTAT</span><strong>RELEASE + 2 PACZKI</strong></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="mode-title">
+      <div class="block-heading"><span class="block-number">00</span><div><p class="eyebrow">SPOSÓB PRACY</p><h2 id="mode-title">Dwa etapy jednego wydania</h2></div></div>
+      <p>Assignment otrzymujesz z GitHub Classroom. Jego kod startowy znajduje się w katalogu <code>examples/lab-12/start</code> i zawiera gotową grę oraz początkowy workflow. Pracuj w swoim repozytorium Classroom.</p>
+      <div class="role-grid">
+        <article class="role-card is-a"><span class="role-badge">CZĘŚĆ 1 / RĘCZNIE</span><h4>Przygotuj pierwsze wydanie</h4><p>Opublikujesz grę lokalnie dla Windows, utworzysz ZIP, wypchniesz tag wersji, a następnie wyklikasz GitHub Release i dołączysz do niego paczkę.</p></article>
+        <article class="role-card is-b"><span class="role-badge">CZĘŚĆ 2 / AUTOMATYCZNIE</span><h4>Zautomatyzuj wydanie</h4><p>Rozbudujesz <code>.github/workflows/package-game.yml</code>, aby push taga uruchamiał publikację dla Windows i Linux, tworzył paczki oraz dodawał je do nowego Release.</p></article>
+      </div>
+      <aside class="safety-note"><strong>Pracuj na wersjach</strong><p>Wersja wydania jest częścią nazwy taga, nazwy pliku i nazwy Release. W tym tutorialu użyjemy przykładu <code>v1.0.0</code>.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="goals-title">
+      <div class="block-heading"><span class="block-number">01</span><div><p class="eyebrow">CELE</p><h2 id="goals-title">Po zakończeniu potrafisz</h2></div></div>
+      <ul class="outcome-list"><li>odróżnić kompilację od publikacji programu dla konkretnego systemu,</li><li>utworzyć samodzielną paczkę gry przez <code>dotnet publish</code>,</li><li>utworzyć tag wersji i GitHub Release z plikiem do pobrania,</li><li>wyjaśnić rolę artefaktu z uruchomienia workflow i assetu Release,</li><li>uruchomić automatyczne wydanie po wypchnięciu taga,</li><li>sprawdzić zawartość gotowych paczek.</li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="start-title">
+      <div class="block-heading"><span class="block-number">02</span><div><p class="eyebrow">PUNKT STARTOWY</p><h2 id="start-title">Poznaj repozytorium i uruchom grę</h2></div></div>
+      <p>Otwórz terminal w katalogu głównym repozytorium Classroom. Projekt, który publikujemy, to:</p>
+      <pre class="code-block"><code>src/Warp.Bestiary/Warp.Bestiary.csproj</code></pre>
+      <p>Sprawdź wersję startową:</p>
+      <pre class="code-block"><code>dotnet restore "src/Warp.Bestiary/Warp.Bestiary.csproj"
+dotnet build "src/Warp.Bestiary/Warp.Bestiary.csproj" --configuration Release
+dotnet run --project "src/Warp.Bestiary/Warp.Bestiary.csproj"</code></pre>
+      <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>projekt buduje się bez błędów,</li><li>gra uruchamia się i wczytuje potwory z CSV,</li><li>obrazy z <code>Assets/Monsters</code> są dostępne po spotkaniu z potworem.</li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="manual-title">
+      <div class="block-heading"><span class="block-number">03</span><div><p class="eyebrow">CZĘŚĆ 1 / KROK 1</p><h2 id="manual-title">Utwórz paczkę ręcznie</h2></div></div>
+      <p>Publikacja self-contained dołącza runtime .NET do programu. W PowerShell wykonaj polecenie z katalogu głównego repozytorium:</p>
+      <pre class="code-block"><code>dotnet publish "src/Warp.Bestiary/Warp.Bestiary.csproj" --configuration Release --runtime win-x64 --self-contained true --output artifacts/win-x64 -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None</code></pre>
+      <div class="info-table-wrap"><table class="info-table"><thead><tr><th>Fragment</th><th>Znaczenie</th></tr></thead><tbody><tr><td><code>--configuration Release</code></td><td>Wariant przeznaczony do dystrybucji.</td></tr><tr><td><code>--runtime win-x64</code></td><td>Program dla 64-bitowego Windows.</td></tr><tr><td><code>--self-contained true</code></td><td>Runtime .NET jest dołączony do paczki.</td></tr><tr><td><code>--output</code></td><td>Wynik trafia do przewidywalnego katalogu.</td></tr><tr><td><code>PublishSingleFile</code></td><td>Program i zależności są zebrane w jednym pliku wykonywalnym; dane gry pozostają osobnymi plikami.</td></tr></tbody></table></div>
+      <p>Obejrzyj wynik i uruchom program bezpośrednio z katalogu publikacji:</p>
+      <pre class="code-block"><code>Get-ChildItem artifacts/win-x64 -Recurse
+&amp; "artifacts/win-x64/Warp.Bestiary.exe"</code></pre>
+      <ul class="expected-result"><span class="result-mark" aria-hidden="true">✓</span><li>jest <code>Warp.Bestiary.exe</code>,</li><li>są <code>Data/monsters.csv</code> i <code>Assets/Monsters/*.png</code>,</li><li>program uruchamia się bez katalogu projektu.</li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="zip-title">
+      <div class="block-heading"><span class="block-number">04</span><div><p class="eyebrow">CZĘŚĆ 1 / KROK 2</p><h2 id="zip-title">Spakuj wynik do pliku ZIP</h2></div></div>
+      <p>Release będzie przechowywał plik do pobrania. Nazwa powinna zawierać nazwę gry, wersję i system:</p>
+      <pre class="code-block"><code>Compress-Archive -Path "artifacts/win-x64/*" -DestinationPath "Warp.Bestiary-v1.0.0-win-x64.zip" -Force
+tar -tf "Warp.Bestiary-v1.0.0-win-x64.zip"</code></pre>
+      <p>Po rozpakowaniu użytkownik powinien od razu zobaczyć plik wykonywalny oraz katalogi <code>Data</code> i <code>Assets</code>. Nie pakuj dodatkowego poziomu <code>artifacts/win-x64</code>.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="tag-title">
+      <div class="block-heading"><span class="block-number">05</span><div><p class="eyebrow">CZĘŚĆ 1 / KROK 3</p><h2 id="tag-title">Utwórz wersję i wypchnij tag</h2></div></div>
+      <p>Najpierw zapisz zmiany, które mają wejść do wydania:</p>
+      <pre class="code-block"><code>git status
+git add .
+git commit -m "chore: prepare v1.0.0 release"
+git push origin main</code></pre>
+      <p>Utwórz tag lokalnie i wyślij go na GitHuba:</p>
+      <pre class="code-block"><code>git tag -a v1.0.0 -m "Warp.Bestiary v1.0.0"
+git push origin v1.0.0</code></pre>
+      <p>W GitHubie sprawdź <strong>Code → Tags</strong>. Tag <code>v1.0.0</code> powinien wskazywać commit zawierający projekt i workflow.</p>
+      <aside class="safety-note"><strong>Tag nie jest plikiem</strong><p>Tag wskazuje wersję kodu. Dopiero Release nada tej wersji opis i pozwoli dołączyć ZIP jako plik do pobrania.</p></aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="release-title">
+      <div class="block-heading"><span class="block-number">06</span><div><p class="eyebrow">CZĘŚĆ 1 / KROK 4</p><h2 id="release-title">Wyklikaj GitHub Release</h2></div></div>
+      <ol class="instruction-list"><li>Otwórz repozytorium i zakładkę <strong>Releases</strong>.</li><li>Kliknij <strong>Draft a new release</strong>.</li><li>W <strong>Choose a tag</strong> wybierz <code>v1.0.0</code>.</li><li>Ustaw tytuł <code>Warp.Bestiary v1.0.0</code>.</li><li>Dodaj krótki opis wydania.</li><li>Przeciągnij <code>Warp.Bestiary-v1.0.0-win-x64.zip</code> do sekcji plików.</li><li>Kliknij <strong>Publish release</strong>.</li></ol>
+      <p>Pobierz Release, rozpakuj ZIP do nowego katalogu i uruchom grę spoza repozytorium.</p>
+      <ul class="checklist"><li><span class="check-box" aria-hidden="true"></span><span>Release ma tytuł i tag <code>v1.0.0</code>.</span></li><li><span class="check-box" aria-hidden="true"></span><span>W Assets znajduje się paczka ZIP.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Gra uruchamia się bez plików źródłowych.</span></li><li><span class="check-box" aria-hidden="true"></span><span>CSV i obrazy są obecne w paczce.</span></li></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="workflow-title">
+      <div class="block-heading"><span class="block-number">07</span><div><p class="eyebrow">CZĘŚĆ 2 / KROK 1</p><h2 id="workflow-title">Uruchamiaj workflow tagiem</h2></div></div>
+      <p>Otwórz <code>.github/workflows/package-game.yml</code>. Zachowaj istniejący matrix i kroki publikacji, ale dodaj trigger taga oraz uprawnienie potrzebne do utworzenia Release:</p>
+      <pre class="code-block"><code>name: Package game
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write</code></pre>
+      <p>Reguła <code>v*.*.*</code> pasuje do tagów takich jak <code>v1.0.0</code>. Ręczne <code>workflow_dispatch</code> zostawiamy do testów.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="package-title">
+      <div class="block-heading"><span class="block-number">08</span><div><p class="eyebrow">CZĘŚĆ 2 / KROK 2</p><h2 id="package-title">Zamień katalog publikacji w paczkę</h2></div></div>
+      <p>W jobie <code>package</code>, po <code>dotnet publish</code>, dodaj kompresowanie wyniku. Ponieważ job działa na <code>ubuntu-latest</code>, użyjemy powłoki Bash i narzędzia <code>zip</code>. W poniższym kodzie zapis <code>&#36;{{ ... }}</code> oznacza wyrażenie GitHub Actions:</p>
+      <pre class="code-block"><code>      - name: Create ZIP package &#36;{{ matrix.runtime }}
+        shell: bash
+        run: |
+          cd "artifacts/&#36;{{ matrix.runtime }}"
+          zip -r "../Warp.Bestiary-&#36;{{ github.ref_name }}-&#36;{{ matrix.runtime }}.zip" .
+
+      - name: Upload package &#36;{{ matrix.runtime }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-&#36;{{ matrix.runtime }}
+          path: artifacts/Warp.Bestiary-&#36;{{ github.ref_name }}-&#36;{{ matrix.runtime }}.zip
+          if-no-files-found: error
+          retention-days: 14</code></pre>
+      <p>Po wykonaniu joba w podsumowaniu runu powinny być widoczne artefakty <code>package-win-x64</code> i <code>package-linux-x64</code>.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="release-job-title">
+      <div class="block-heading"><span class="block-number">09</span><div><p class="eyebrow">CZĘŚĆ 2 / KROK 3</p><h2 id="release-job-title">Dodaj job tworzący Release</h2></div></div>
+      <p>Dodaj na końcu pliku drugi job. Czeka on na oba warianty matrix, pobiera ZIP-y i tworzy Release dla taga:</p>
+      <pre class="code-block"><code>  release:
+    name: Create GitHub Release
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create release and upload packages
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: &#36;{{ github.token }}
+        run: &gt;-
+          gh release create "&#36;{{ github.ref_name }}"
+          release-assets/*.zip
+          --repo "&#36;{{ github.repository }}"
+          --title "Warp.Bestiary &#36;{{ github.ref_name }}"
+          --generate-notes</code></pre>
+      <p><code>needs: package</code> chroni przed utworzeniem Release, jeśli paczka nie powstała. Warunek <code>if</code> pozwala testować workflow ręcznie bez tworzenia fałszywego wydania.</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="test-title">
+      <div class="block-heading"><span class="block-number">10</span><div><p class="eyebrow">WERYFIKACJA</p><h2 id="test-title">Uruchom automatyczne wydanie</h2></div></div>
+      <ol class="instruction-list"><li>Zapisz YAML i wypchnij workflow do repozytorium.</li><li>Utwórz nowy tag, np. <code>v1.1.0</code>, i wypchnij go: <code>git push origin v1.1.0</code>.</li><li>Otwórz <strong>Actions</strong> i wybierz <strong>Package game</strong>.</li><li>Sprawdź log obu przebiegów matrix.</li><li>W podsumowaniu sprawdź artefakty, a potem przejdź do <strong>Releases</strong>.</li><li>Pobierz oba ZIP-y i uruchom właściwą wersję na odpowiednim systemie.</li></ol>
+      <ul class="checklist"><li><span class="check-box" aria-hidden="true"></span><span>Push taga uruchamia workflow.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Powstaje paczka Windows i Linux.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Paczki są artefaktami runu.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Paczki są assetami GitHub Release.</span></li><li><span class="check-box" aria-hidden="true"></span><span>Program działa wraz z CSV i obrazami.</span></li></ul>
+    </section>
+
+    <section class="section-block troubleshooting" aria-labelledby="help-title">
+      <div class="block-heading"><span class="block-number">11</span><div><p class="eyebrow">DIAGNOSTYKA</p><h2 id="help-title">Najczęstsze problemy</h2></div></div>
+      <details><summary>Workflow nie uruchomił się po pushu taga</summary><p>Sprawdź, czy workflow był już wypchnięty przed utworzeniem taga oraz czy tag pasuje do <code>v*.*.*</code>.</p></details>
+      <details><summary>Release nie powstał, ale paczki są dostępne</summary><p>Sprawdź <code>permissions: contents: write</code>, <code>GH_TOKEN</code> i log kroku <code>gh release create</code>. Upewnij się, że nie istnieje już Release o tym samym tagu.</p></details>
+      <details><summary>W paczce nie ma CSV albo PNG</summary><p>Sprawdź elementy <code>None Update</code> i <code>Content Include</code> w <code>Warp.Bestiary.csproj</code> oraz katalog <code>artifacts/&lt;runtime&gt;</code> przed kompresowaniem.</p></details>
+      <details><summary>Linux nie uruchamia pliku</summary><p>Po rozpakowaniu na Linuxie nadaj plikowi wykonywalność poleceniem <code>chmod +x Warp.Bestiary</code>. Paczka linuxowa nie jest przeznaczona do uruchamiania w Windows.</p></details>
+    </section>
+
+    <section class="section-block" aria-labelledby="submission-title">
+      <div class="block-heading"><span class="block-number">12</span><div><p class="eyebrow">ODDANIE</p><h2 id="submission-title">Co pokaż prowadzącemu</h2></div></div>
+      <ol class="instruction-list"><li>Link do repozytorium Classroom.</li><li>Link do automatycznie utworzonego Release, np. <code>v1.1.0</code>.</li><li>Widoczny workflow <code>package-game.yml</code> z triggerem taga i jobem Release.</li><li>Krótki opis: co robi matrix, czym różni się artefakt od assetu Release i jak sprawdziłeś paczki.</li></ol>
+      <aside class="safety-note"><strong>Minimalny standard</strong><p>Wydanie powinno być możliwe do pobrania, rozpakowania i uruchomienia przez osobę, która nie ma Twojego kodu źródłowego.</p></aside>
+    </section>
+
+    <section class="next-step" aria-label="Koniec laboratorium"><span class="note-index">LAB 12 / KONIEC</span><p>Masz teraz powtarzalny proces: kod → tag → publikacja dla systemów → ZIP → artefakt → GitHub Release.</p><a href="../index.html">Wróć do kursu →</a></section>
+  </main>
+  <footer class="site-footer"><span>WARSZTAT PROGRAMISTY <span class="footer-slash">/</span> PJATK GDAŃSK</span><span>PRG-WPR <span class="footer-slash">·</span> 2026–27</span></footer>
+</body>
+</html>
+

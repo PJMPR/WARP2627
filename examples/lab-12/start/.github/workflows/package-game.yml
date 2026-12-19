@@ -5,7 +5,7 @@ on:
 
 env:
   DOTNET_VERSION: 10.0.x
-  PROJECT_PATH: src/Wpr.Lab10.Bestiary/Wpr.Lab10.Bestiary.csproj
+  PROJECT_PATH: src/Warp.Bestiary/Warp.Bestiary.csproj
 
 jobs:
   package:
